@@ -94,6 +94,8 @@
 .chart-point-readout{padding:12px 15px;margin:8px 0 0;border-radius:9px;background:#e9f2f8;color:#173b5e;font-weight:700;min-height:44px}
 .tabs .tab[data-view="guide"]:before{content:'?'}
 
+.trend-paging{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 14px;color:#425d75;font-size:14px}.trend-paging button:disabled{opacity:.45;cursor:not-allowed}.trend-paging span{text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.trend-paging{font-size:12px;gap:6px}.trend-paging button{padding:8px}}
 </style>
 </head>
 <body>
@@ -121,7 +123,7 @@
 
     <section id="view-dashboard" class="view active">
       <div class="page-heading dashboard-heading">
-        <div><p class="eyebrow">PRODUCTION OVERVIEW</p><h1>ภาพรวมการผลิต</h1><p class="muted">ติดตามประสิทธิภาพเครื่องจักรและสถานะการผลิตตามช่วงเวลาที่เลือก</p></div>
+        <div><p class="eyebrow">PRODUCTION OVERVIEW</p><h1>ภาพรวมการผลิตเครื่องพิมพ์</h1><p class="muted">ติดตามประสิทธิภาพเครื่องจักรและสถานะการผลิตตามช่วงเวลาที่เลือก</p></div>
         <div class="panel filters filter-panel">
           <label>จากวันที่<input id="fromDate" type="date"></label>
           <label>ถึงวันที่<input id="toDate" type="date"></label>
@@ -332,6 +334,7 @@ function barRows(entries,formatter){
   return entries.map(x=>'<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,x.value/max*100)+'%"></div></div><span class="bar-value">'+esc(formatter?formatter(x.value):fmt(x.value))+'</span></div>').join('')
 }
 const chartPeriods={daily:'year',machine:'year',selected:'',pareto:'year',paretoSelected:'',alerts:'year',alertsSelected:'',summary:'year',summarySelected:''};
+let trendPage=0;
 const periodNames={month:'รายเดือน',quarter:'รายไตรมาส',year:'รายปี'};
 function periodKey(date,unit){
   if(unit==='year')return date.slice(0,4);
@@ -346,20 +349,25 @@ function dailyOeeChart(rows,target){
   const map=new Map();
   rows.forEach(r=>{const key=periodKey(r.date,chartPeriods.daily);if(!map.has(key))map.set(key,[]);map.get(key).push(calc(r))});
   const entries=[...map].sort((a,b)=>a[0].localeCompare(b[0])).map(([label,items])=>({label,value:aggregate(items).oee})).filter(x=>Number.isFinite(x.value));
+  const pageSize=12,hasPaging=chartPeriods.daily==='month'&&entries.length>pageSize;
+  trendPage=Math.min(trendPage,Math.max(0,Math.ceil(entries.length/pageSize)-1));
+  const endIndex=Math.max(0,entries.length-trendPage*pageSize),startIndex=hasPaging?Math.max(0,endIndex-pageSize):0;
+  const visibleEntries=hasPaging?entries.slice(startIndex,endIndex):entries;
   const width=1200,height=440,left=78,right=36,top=54,bottom=76,plotH=280,plotW=width-left-right,axisMax=1;
   let svg='<svg class="chart-svg chart-svg-trend" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="แนวโน้ม OEE เทียบเป้าหมาย"><title>แนวโน้ม OEE เทียบเป้าหมาย</title>';
   [0,25,50,75,100].forEach(tick=>{const value=tick/100,y=top+plotH-plotH*value/axisMax;svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" class="chart-grid"></line><text x="'+(left-12)+'" y="'+(y+6)+'" text-anchor="end" class="chart-axis">'+tick+'%</text>'});
   if(entries.length){
     const targetY=top+plotH-plotH*Math.max(0,Math.min(axisMax,target))/axisMax;svg+='<line x1="'+left+'" y1="'+targetY+'" x2="'+(width-right)+'" y2="'+targetY+'" class="chart-target"></line>';
-    const pts=entries.map((x,i)=>({x:left+(entries.length===1?plotW/2:plotW*i/(entries.length-1)),y:top+plotH-plotH*Math.min(axisMax,x.value)/axisMax,...x}));
+    const pts=visibleEntries.map((x,i)=>({x:left+(visibleEntries.length===1?plotW/2:plotW*i/(visibleEntries.length-1)),y:top+plotH-plotH*Math.min(axisMax,x.value)/axisMax,...x}));
     const area='M '+pts[0].x+' '+(top+plotH)+' '+pts.map(p=>'L '+p.x+' '+p.y).join(' ')+' L '+pts.at(-1).x+' '+(top+plotH)+' Z';
     svg+='<path d="'+area+'" class="chart-area"></path><polyline points="'+pts.map(p=>p.x+','+p.y).join(' ')+'" class="chart-line"></polyline>';
-    const labelStep=Math.max(1,Math.ceil(entries.length/18));
-    pts.forEach((p,i)=>{const tip=esc(p.label+' · OEE '+pct(p.value));svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="7" class="chart-point chart-point-marker" tabindex="0" role="button" aria-label="'+tip+' คลิกเพื่อดูค่า" data-tooltip="'+tip+'"><title>'+tip+'</title></circle>';if(i%labelStep===0||i===pts.length-1)svg+='<text x="'+p.x+'" y="'+(top+plotH+30)+'" text-anchor="middle" class="chart-axis">'+esc(p.label)+'</text>'});
+    const labelStep=Math.max(1,Math.ceil(visibleEntries.length/18));
+    pts.forEach((p,i)=>{const tip=esc(p.label+' · OEE '+pct(p.value));svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="7" class="chart-point chart-point-marker" tabindex="0" role="button" aria-label="'+tip+' คลิกเพื่อดูค่า" data-tooltip="'+tip+'"><title>'+tip+'</title></circle>';if(visibleEntries.length<=pageSize||i%labelStep===0||i===pts.length-1)svg+='<text x="'+p.x+'" y="'+(top+plotH+30)+'" text-anchor="middle" class="chart-axis">'+esc(p.label)+'</text>'});
     svg+='<text x="'+(width-right-6)+'" y="'+(targetY-10)+'" text-anchor="end" class="chart-legend">เป้าหมาย '+pct(target)+'</text><rect x="'+(width-right-82)+'" y="18" width="14" height="14" rx="7" class="chart-point"></rect><text x="'+(width-right-60)+'" y="30" class="chart-legend">OEE</text>';
   }else svg+='<text x="'+(width/2)+'" y="'+(top+plotH/2)+'" text-anchor="middle" class="chart-empty">ยังไม่มีข้อมูลที่คำนวณได้ในช่วงนี้</text>';
   svg+='</svg>';
-  return '<div class="panel chart-panel chart-panel-wide"><h2>OEE '+periodNames[chartPeriods.daily]+'เทียบเป้าหมาย</h2><p class="mini">แนวโน้ม OEE ตามช่วงเวลาที่เลือก · เส้นประคือเป้าหมาย · ไม่แสดง A/P/Q</p>'+svg+'<p id="trendPointReadout" class="chart-point-readout" aria-live="polite">ชี้หรือคลิกจุดบนกราฟเพื่อดูค่า OEE ของช่วงนั้น</p></div>'
+  const paging=hasPaging?'<div class="trend-paging"><button type="button" class="secondary" data-trend-page="1" '+(startIndex===0?'disabled':'')+'>← ก่อนหน้า</button><span>'+esc(visibleEntries[0]?.label||'')+' – '+esc(visibleEntries.at(-1)?.label||'')+' · '+(startIndex+1)+'–'+endIndex+' จาก '+entries.length+' เดือน</span><button type="button" class="secondary" data-trend-page="-1" '+(endIndex>=entries.length?'disabled':'')+'>ถัดไป →</button></div>':'';
+  return '<div class="panel chart-panel chart-panel-wide"><h2>OEE '+periodNames[chartPeriods.daily]+'เทียบเป้าหมาย</h2><p class="mini">แนวโน้ม OEE ตามช่วงเวลาที่เลือก · เส้นประคือเป้าหมาย · ไม่แสดง A/P/Q</p>'+paging+svg+'<p id="trendPointReadout" class="chart-point-readout" aria-live="polite">ชี้หรือคลิกจุดบนกราฟเพื่อดูค่า OEE ของช่วงนั้น</p></div>'
 }
 function machineOeeChart(rows,target){
   const periods=[...new Set(rows.map(r=>periodKey(r.date,chartPeriods.machine)))].sort();
@@ -390,7 +398,7 @@ function paretoChart(items){
 }
 function renderDashboard(){
   dateRange(); setOptions('machineFilter',state.settings.machines.map(x=>x.code),'ทั้งหมด');
-  const rows=filteredRows(),items=rows.map(calc),m=aggregate(items),target=Number.isFinite(Number(state.settings.target))?Number(state.settings.target):.7;
+  const rows=filteredRows(),items=rows.map(calc),target=Number.isFinite(Number(state.settings.target))?Number(state.settings.target):.7;
   const reportPeriod=$('reportPeriod').value||'year';
   chartPeriods.daily=chartPeriods.machine=chartPeriods.pareto=chartPeriods.alerts=chartPeriods.summary=reportPeriod;
   const reportPeriods=[...new Set(rows.map(r=>periodKey(r.date,reportPeriod)))].sort();
@@ -398,6 +406,7 @@ function renderDashboard(){
   chartPeriods.paretoSelected=chartPeriods.alertsSelected=chartPeriods.summarySelected=chartPeriods.selected;
   $('reportBucket').innerHTML=reportPeriods.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
   $('reportBucket').value=chartPeriods.selected;
+  const selectedRows=rows.filter(r=>periodKey(r.date,reportPeriod)===chartPeriods.selected),selectedItems=selectedRows.map(calc),m=aggregate(selectedItems);
   const valid=items.filter(x=>x.valid),errors=items.filter(x=>!x.valid),warnings=items.filter(x=>x.valid&&x.warnings.length);
   const selectedMachine=$('machineFilter').value||'ทุกเครื่อง';
   let html='';
@@ -422,7 +431,7 @@ function renderDashboard(){
     point.addEventListener('mouseenter',showPoint);point.addEventListener('focus',showPoint);point.addEventListener('click',showPoint);
     point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPoint()}});
   });
-  $('reportPeriod').onchange=()=>{chartPeriods.selected='';renderDashboard()};
+  $('reportPeriod').onchange=()=>{chartPeriods.selected='';trendPage=0;renderDashboard()};
   $('reportBucket').onchange=e=>{chartPeriods.selected=e.target.value;renderDashboard()};
 }
 function renderMachineTable(rows,target){
@@ -487,13 +496,13 @@ function importFile(file){
 }
 function bind(){
   document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
-  ['fromDate','toDate','machineFilter'].forEach(id=>$(id).addEventListener('change',renderDashboard));
-  $('resetDashboardFilters').addEventListener('click',()=>{const dates=state.rows.map(r=>r.date).filter(Boolean).sort();$('fromDate').value=dates[0]||'';$('toDate').value=dates.at(-1)||'';$('machineFilter').value='';renderDashboard()});
+  ['fromDate','toDate','machineFilter'].forEach(id=>$(id).addEventListener('change',()=>{trendPage=0;renderDashboard()}));
+  $('resetDashboardFilters').addEventListener('click',()=>{const dates=state.rows.map(r=>r.date).filter(Boolean).sort();$('fromDate').value=dates[0]||'';$('toDate').value=dates.at(-1)||'';$('machineFilter').value='';trendPage=0;renderDashboard()});
   $('addMachineShortcut').addEventListener('click',()=>{setView('settings');requestAnimationFrame(()=>{$('addMachineBtn').scrollIntoView({behavior:'smooth',block:'center'});$('addMachineBtn').focus()})});
   $('entryForm').addEventListener('submit',handleSubmit);$('clearFormBtn').addEventListener('click',clearForm);$('cancelEditBtn').addEventListener('click',clearForm);
   ['historySearch','historyMachine','historyStatus','historyFrom','historyTo'].forEach(id=>{ $(id).addEventListener('input',renderHistory); $(id).addEventListener('change',renderHistory) });$('history3yBtn').addEventListener('click',setHistoryThreeYears);$('exportCsvBtn').addEventListener('click',exportCsv);$('exportJsonBtn').addEventListener('click',exportJson);$('importFile').addEventListener('change',e=>e.target.files[0]&&importFile(e.target.files[0]));
   $('historyTable').addEventListener('click',e=>{const step=e.target.dataset.page;if(step){historyPage+=Number(step);renderHistory();return}const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const r=state.rows.find(x=>x.id===edit);if(r)fillForm(r)}if(del&&confirm('ลบรายการนี้หรือไม่?')){state.rows=state.rows.filter(x=>x.id!==del);save();renderAll();renderHistory()}});
-  $('dashboardContent').addEventListener('click',e=>{if(e.target.closest('[data-new-entry]')){clearForm();setView('entry');window.scrollTo({top:0,behavior:'smooth'});return}const edit=e.target.dataset.edit;if(edit){const r=state.rows.find(x=>x.id===edit);if(r)fillForm(r)}});
+  $('dashboardContent').addEventListener('click',e=>{const page=e.target.closest('[data-trend-page]');if(page){trendPage=Math.max(0,trendPage+Number(page.dataset.trendPage));renderDashboard();return}if(e.target.closest('[data-new-entry]')){clearForm();setView('entry');window.scrollTo({top:0,behavior:'smooth'});return}const edit=e.target.dataset.edit;if(edit){const r=state.rows.find(x=>x.id===edit);if(r)fillForm(r)}});
   $('generalSettings').addEventListener('submit',e=>{e.preventDefault();state.settings.target=Number($('sTarget').value)/100;state.settings.qcPlanned=$('sQcPlanned').value;state.settings.maxHours=Number($('sMaxHours').value);save();$('settingsMessage').textContent='บันทึกแล้ว';renderAll()});
   $('reasonSettings').addEventListener('submit',e=>{e.preventDefault();state.settings.reasons=$('sReasons').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);save();renderAll()});
   $('machineSettings').addEventListener('submit',e=>{e.preventDefault();const rows=[...document.querySelectorAll('.machine-line')].map((line,i)=>({code:line.querySelector('[data-machine-code]').value.trim(),name:line.querySelector('[data-machine-name]').value.trim(),ideal:Number(line.querySelector('[data-machine-ideal]').value)})).filter(x=>x.code&&x.ideal>0);if(!rows.length){alert('ต้องมีเครื่องจักรอย่างน้อย 1 เครื่อง');return}state.settings.machines=rows;save();renderAll();alert('บันทึกเครื่องจักรแล้ว')});
