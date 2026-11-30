@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OEE Tracker</title>
+  <style>
+:root{--ink:#17343b;--muted:#6b8185;--teal:#0b6b6d;--mint:#dff4ed;--line:#d9e5e3;--bg:#f5f8f7;--card:#fff;--yellow:#fff5c7;--red:#b74747;--shadow:0 10px 30px rgba(23,52,59,.07)}
+.dataset-banner{margin-top:16px}.dataset-banner p{margin:8px 0 0;font-size:14px}.chart-panel select,.dataset-banner select{padding:10px;border:1px solid #b9ccca;border-radius:8px;background:white;color:#17343b;font:inherit}.chart-panel label{display:inline-block;margin:0 14px 8px 0}section.panel{margin-top:16px}.guide+.guide{margin-top:16px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI","Leelawadee UI",Tahoma,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700}button.primary{background:var(--teal);color:white}button.secondary{background:#e7f0ee;color:var(--ink)}button.ghost,.ghost{background:transparent;border:1px solid #b9ccca;color:var(--ink)}button.danger{background:#fff0f0;color:var(--red);border:1px solid #e4bcbc}.file-button{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border:1px solid #b9ccca;border-radius:10px;cursor:pointer}.file-button input{display:none}
+.topbar{background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:16px clamp(16px,4vw,56px);position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:12px}.brand strong,.brand span{display:block}.brand span{font-size:12px;color:var(--muted)}.brand-mark{background:var(--teal);color:white;border-radius:10px;padding:10px;font-weight:800;letter-spacing:1px}.top-actions{display:flex;align-items:center;gap:8px}.save-status{color:var(--teal);font-size:13px}
+.shell{max-width:1480px;margin:auto;padding:0 22px 60px}.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);padding-top:12px;overflow:auto}.tab{background:transparent;color:var(--muted);border-radius:10px 10px 0 0}.tab.active{background:var(--card);color:var(--teal);box-shadow:0 -2px 0 var(--teal) inset}.view{display:none;padding-top:24px}.view.active{display:block}.page-heading{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin:6px 0 20px}.page-heading h1{margin:0;font-size:30px;letter-spacing:-.6px}.eyebrow{font-size:11px;letter-spacing:1.3px;font-weight:800;color:var(--teal);margin:0 0 4px}.muted{color:var(--muted)}.filters{display:flex;gap:8px;flex-wrap:wrap}.filters label,.form-grid label,.settings-grid label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px;font-weight:700}.filters input,.filters select,.form-grid input,.form-grid select,.form-grid textarea,.settings-grid input,.settings-grid select,.settings-grid textarea,.history-controls input,.history-controls select{border:1px solid #cbdad8;border-radius:9px;padding:9px 10px;background:white;color:var(--ink)}.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}.metric{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}.metric .label{color:var(--muted);font-weight:700}.metric strong{font-size:34px;display:block;margin:4px 0}.metric small{color:var(--muted)}.metric.good{border-top:4px solid #36a980}.metric.warn{border-top:4px solid #e5b84a}.metric.bad{border-top:4px solid #d16b6b}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}.chart-stack{display:grid;gap:14px;margin-bottom:14px}.chart-panel{overflow:hidden}.chart-svg{width:100%;height:auto;display:block;min-height:220px}.chart-svg-pareto{min-height:220px}.chart-grid{stroke:#d8e1df;stroke-width:1}.chart-target{stroke:#d34b42;stroke-width:1.5;stroke-dasharray:6 5}.chart-bar{fill:#2f69a1}.chart-bar-machine{fill:#27496f}.chart-bar-loss{fill:#c7483f}.chart-axis{fill:#526a6e;font-size:11px}.chart-title{fill:#17343b;font-size:13px;font-weight:700}.chart-legend{fill:#526a6e;font-size:11px}.chart-empty{fill:#6b8185;font-size:14px}.panel h2{margin:0 0 12px;font-size:17px}.bar-row{display:grid;grid-template-columns:minmax(120px,1fr) 2fr 80px;align-items:center;gap:10px;margin:9px 0}.bar-track{height:10px;border-radius:10px;background:#edf3f1;overflow:hidden}.bar-fill{height:100%;background:var(--teal);border-radius:10px}.bar-value{text-align:right;font-variant-numeric:tabular-nums}.table-panel,.table-responsive{overflow:auto}.data-table{width:100%;border-collapse:collapse;font-size:13px}.data-table th,.data-table td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:left}.data-table th{color:var(--muted);font-size:12px;background:#f8fbfa;position:sticky;top:0}.full-results{min-width:1120px}.pill{display:inline-flex;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800}.pill.ok{background:#def4e8;color:#15734d}.pill.warning{background:#fff2c4;color:#8a6600}.pill.error{background:#ffe3e3;color:#a23939}.entry-layout{display:grid;grid-template-columns:1fr 300px;gap:14px}.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.wide{grid-column:1/-1}.form-actions{display:flex;gap:8px}.form-message{min-height:22px;color:var(--teal);font-weight:700}.tips ul{padding-left:20px;color:var(--muted)}.formula-note{background:var(--mint);border-radius:10px;padding:10px;font-weight:800;color:var(--teal)}.history-controls{display:flex;gap:10px;margin-bottom:14px}.history-controls input{flex:1}.settings-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}.settings-grid form{display:flex;flex-direction:column;gap:11px}.machine-line{display:grid;grid-template-columns:1fr 1fr 100px 34px;gap:6px;margin-bottom:7px}.machine-line input{min-width:0}.machine-line button{padding:6px;background:#fff0f0;color:var(--red)}.guide{max-width:1000px}.guide h2{margin-top:24px}.guide li{margin:8px 0}.formula-table{border-collapse:collapse;width:100%}.formula-table th,.formula-table td{border:1px solid var(--line);padding:9px;text-align:left}.formula-table th{background:#f0f7f5}.note{background:#fff7d7;padding:12px;border-radius:10px;color:#6c5814}.empty{color:var(--muted);padding:20px;text-align:center}.warning-list{margin:0;padding-left:20px;color:#8a6600}.mini{font-size:12px;color:var(--muted)}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}.grid-2,.entry-layout,.settings-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:repeat(2,1fr)}.page-heading{align-items:flex-start;flex-direction:column}.topbar{align-items:flex-start;gap:12px;flex-direction:column}.top-actions{flex-wrap:wrap}.bar-row{grid-template-columns:120px 1fr 70px}}
+@media(max-width:560px){.shell{padding:0 12px 40px}.form-grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}.page-heading h1{font-size:24px}.filters{width:100%}.filters label{flex:1}.history-controls{flex-direction:column}}
+.dashboard-report-header{display:flex;justify-content:space-between;gap:24px;align-items:center;background:#173b62;color:#fff;border-radius:12px;padding:20px 24px;margin-bottom:14px;box-shadow:0 8px 20px rgba(23,59,98,.14)}.dashboard-report-header h2{margin:0 0 4px;font-size:22px;letter-spacing:.2px}.dashboard-report-header p{margin:0;color:#d8e5f2}.report-kicker{font-size:11px!important;letter-spacing:1.6px;text-transform:uppercase;color:#9fc4df!important;font-weight:800;margin-bottom:6px!important}.report-meta{display:grid;grid-template-columns:auto auto;gap:2px 16px;align-items:center;text-align:right;border-left:1px solid rgba(255,255,255,.28);padding-left:20px}.report-meta span{font-size:12px;color:#b8cedf}.report-meta strong{font-size:16px}.history-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-4px 0 14px}.history-summary-item{background:#fff;border:1px solid var(--line);border-top:3px solid #173b62;border-radius:10px;padding:13px 15px}.history-summary-item span,.history-summary-item small{display:block;color:var(--muted)}.history-summary-item span{font-size:12px;font-weight:800}.history-summary-item strong{display:block;font-size:26px;color:#173b62;line-height:1.2;margin:3px 0}.history-summary-item small{font-size:11px}@media(max-width:980px){.dashboard-report-header{align-items:flex-start;flex-direction:column}.report-meta{border-left:0;border-top:1px solid rgba(255,255,255,.28);padding:12px 0 0;width:100%;text-align:left}.history-summary{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.history-summary{grid-template-columns:1fr 1fr}.history-summary-item strong{font-size:22px}}
+.topbar{box-shadow:0 2px 10px rgba(20,48,66,.05)}.view.active{padding-top:28px}.page-heading{padding:20px 22px;background:linear-gradient(110deg,#fff 0%,#f1f6f8 100%);border:1px solid #dce5eb;border-radius:14px;align-items:center}.page-heading h1{font-size:28px;color:#173b62;letter-spacing:0}.page-heading .muted{margin:7px 0 0;max-width:760px;font-size:14px}.eyebrow{color:#55748d;letter-spacing:1.5px}.filters label{color:#456278}.filters input,.filters select{min-width:145px;border-color:#b9cbd6;box-shadow:0 1px 2px rgba(16,42,67,.04)}.dashboard-report-header{background:linear-gradient(110deg,#173b62,#245777);border-radius:10px;box-shadow:none}.cards{gap:14px}.metric{border-radius:10px;box-shadow:0 2px 8px rgba(20,48,66,.035)}.metric .label{font-size:13px}.metric strong{font-variant-numeric:tabular-nums;color:#173b62}.chart-panel,.panel{border-radius:10px;box-shadow:0 2px 10px rgba(20,48,66,.035)}.chart-panel h2,.panel h2{color:#173b62}.data-table th{background:#edf3f6;color:#3e5b70}.data-table td{font-variant-numeric:tabular-nums}.tab.active{color:#173b62;box-shadow:0 -2px 0 #315d7a inset}
+.executive-content{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:14px;align-items:start}.executive-content .chart-stack{margin-bottom:14px}.executive-side{display:grid;gap:14px}.executive-side .chart-panel{min-width:0}.executive-side .chart-svg-pareto{min-height:180px}.executive-side .bar-row{grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:5px 0}.executive-side .bar-row:last-child{border:0}.executive-content>.chart-stack>.chart-panel:first-child .chart-svg{min-height:390px}.executive-summary{min-height:0}@media(max-width:1050px){.executive-content{grid-template-columns:1fr}.executive-content>.chart-stack>.chart-panel:first-child .chart-svg{min-height:240px}.executive-side{grid-template-columns:1fr 1fr}}
+.executive-sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}.executive-sequence>.chart-panel,.executive-sequence>.executive-summary{width:100%;min-width:0;grid-column:auto}.executive-sequence>.chart-panel:nth-child(4){grid-column:1/-1}.executive-sequence>.chart-panel .chart-svg{height:300px;min-height:300px}.executive-sequence>.chart-panel .chart-svg-pareto{height:540px;min-height:540px}.executive-sequence>.executive-summary{min-height:0}.executive-sequence .bar-row{grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding:8px 0}.executive-sequence .bar-row:last-child{border:0}
+.topbar{padding-top:18px;padding-bottom:18px}.brand-mark{border-radius:12px;min-width:48px;text-align:center}.tabs{background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;margin-top:14px}.tab{padding:12px 20px;font-size:14px}.tab.active{background:#eef4f7;border-radius:9px;box-shadow:none;color:#173b62;font-weight:800}.view.active{padding-top:22px}.page-heading{background:#fff;border-color:#e2e7ec}.page-heading h1{color:#38204d}.eyebrow{color:#705486}.dashboard-report-header{background:linear-gradient(110deg,#42265d,#684183)}.metric.good{border-top-color:#9e72b6}.chart-bar{fill:#75519a}.chart-bar-machine{fill:#47305f}.chart-bar-loss{fill:#bf625d}.chart-target{stroke:#b85d68}
+.recent-production{margin:14px 0}.recent-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.recent-heading h2{margin:0;color:#38204d}.recent-heading .mini{margin:4px 0 0}.recent-production .data-table{min-width:760px}.recent-production .data-table td:last-child{text-align:right}@media(max-width:620px){.recent-heading{align-items:flex-start;flex-direction:column}}
+.dataset-banner{display:none}.shell{max-width:none;margin:0 0 0 252px;padding:20px clamp(16px,3vw,42px) 56px}.topbar{margin-left:252px;padding:14px 28px;min-height:72px}.tabs{position:fixed;left:0;top:0;bottom:0;z-index:10;width:252px;height:100vh;margin:0;padding:22px 14px;background:linear-gradient(180deg,#352047,#482d60);border:0;border-radius:0;display:flex;flex-direction:column;gap:8px;overflow:visible}.tabs:before{content:'OEE  FactoryFlow';display:block;color:white;font-size:22px;font-weight:800;padding:14px 10px 28px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:14px}.tab,.tab.active{width:100%;text-align:left;border-radius:10px;padding:14px 16px;color:#eee5f5;background:transparent;box-shadow:none}.tab.active{background:rgba(255,255,255,.13);outline:1px solid rgba(255,255,255,.12);color:white}.dashboard-heading{display:grid;grid-template-columns:1fr;gap:18px;align-items:start;padding:0;background:transparent;border:0;margin:6px 0 18px}.dashboard-heading h1{font-size:30px;color:#39234c}.dashboard-heading>.filters{display:grid;grid-template-columns:repeat(3,minmax(150px,1fr)) auto;gap:14px;align-items:end}.filter-panel{padding:16px 18px}.filter-panel label{display:flex;flex-direction:column;gap:5px;color:#5f4c6c;font-size:13px;font-weight:700}.filter-panel input,.filter-panel select{height:44px;border:1px solid #d7cde0;border-radius:9px;background:white;padding:8px 11px;color:#352047;font:inherit}.page-heading:not(.dashboard-heading){background:transparent;border:0;padding:8px 0}.target-banner{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding:16px 20px;border-color:#dfd3e8;box-shadow:none}.target-banner h2{margin:3px 0;color:#503366}.target-banner p{margin:0}.target-state{min-width:150px;text-align:right}.cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.metric{border:1px solid #e6ddec;border-radius:12px;box-shadow:0 3px 12px rgba(58,35,76,.05)}.metric.good{border-top:4px solid #9568ae}.metric.warn{border-top:4px solid #d5a14a}.metric.bad{border-top:4px solid #c85d65}.metric:first-child{background:linear-gradient(145deg,#543276,#754c91);color:#fff;border:0}.metric:first-child .label,.metric:first-child small,.metric:first-child strong{color:#fff}.executive-sequence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.executive-sequence>.chart-panel{min-width:0}.executive-sequence>.chart-panel:first-child{grid-column:1}.executive-sequence>.chart-panel:nth-child(2){grid-column:2}.executive-sequence>.chart-panel:nth-child(3){grid-column:1}.executive-sequence>.executive-summary{grid-column:2}.executive-sequence>.chart-panel .chart-svg,.executive-sequence>.chart-panel .chart-svg-pareto{height:290px;min-height:290px}.executive-summary{border-color:#e3d8ea;box-shadow:none;padding:20px}.executive-summary .bar-row{font-size:15px;border-color:#e9e1ed;padding:10px 0}.recent-production{border-color:#e3d8ea;box-shadow:none}.data-table th{background:#f7f3f9;color:#5d486b}.primary{background:#684381!important}.secondary{background:#f2ebf6!important;color:#482d60!important}.chart-panel,.panel{border-radius:12px}.entry-layout{grid-template-columns:minmax(0,1fr) 280px}.form-grid{background:#fff}.settings-grid{grid-template-columns:1fr}.tabs .tab:before{display:inline-block;width:24px;color:#d7c0e7}.tabs .tab[data-view="dashboard"]:before{content:'▦'}.tabs .tab[data-view="entry"]:before{content:'▤'}
+@media(max-width:1050px){.shell{margin-left:220px}.topbar{margin-left:220px}.tabs{width:220px}.dashboard-heading>.filters{grid-template-columns:repeat(2,minmax(130px,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-sequence{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-sequence>.chart-panel:nth-child(4){grid-column:1/-1}.executive-sequence>.chart-panel .chart-svg,.executive-sequence>.chart-panel .chart-svg-pareto{height:340px;min-height:340px}}
+@media(max-width:700px){.shell{margin:0;padding:14px 12px 40px}.topbar{margin-left:0;padding:10px 14px;position:relative}.tabs{position:sticky;top:0;width:auto;height:auto;z-index:6;padding:6px;margin:0 10px;flex-direction:row;overflow:auto;background:#412756;border-radius:0 0 12px 12px}.tabs:before{display:none}.tab,.tab.active{white-space:nowrap;width:auto;padding:10px 12px}.dashboard-heading>.filters{grid-template-columns:1fr 1fr}.target-banner{align-items:flex-start;gap:10px;flex-direction:column}.target-state{text-align:left}.cards{grid-template-columns:1fr 1fr}.executive-sequence{grid-template-columns:1fr}.executive-sequence>.chart-panel:nth-child(4){grid-column:1}.executive-sequence>.chart-panel .chart-svg,.executive-sequence>.chart-panel .chart-svg-pareto{height:300px;min-height:300px}.entry-layout{grid-template-columns:1fr}}
+.history-controls label{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:12px;font-weight:700}.history-controls label input{min-width:145px}.history-controls button{align-self:end;white-space:nowrap}
+.validation-detail{white-space:normal!important;min-width:220px;max-width:360px;font-size:12px}.validation-detail.error{color:#a23939;font-weight:700}.validation-detail.warning{color:#8a6600}.validation-detail.ok{color:#15734d}
+.warning-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.mini-btn{padding:5px 9px;font-size:12px}
+
+/* Dashboard layout and blue executive theme */
+:root{--ink:#17344f;--muted:#5e748a;--teal:#145b8d;--line:#d4e0ea;--bg:#f3f7fb;--shadow:0 8px 24px rgba(23,52,79,.07)}
+.tabs{background:linear-gradient(180deg,#123653,#1b4e73)}
+.tabs .tab:before{color:#b8d2e6}
+.dashboard-heading h1,.page-heading h1,.recent-heading h2{color:#173b5e}
+.eyebrow{color:#286b9c}
+.dashboard-heading>.filters{grid-template-columns:repeat(5,minmax(120px,1fr)) auto}
+.filter-panel label{color:#425d75}
+.filter-panel input,.filter-panel select{border-color:#c6d5e2;color:#17344f}
+.executive-sequence{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.executive-sequence>.chart-panel,.executive-sequence>.executive-summary{grid-column:auto;min-width:0;width:100%}
+.executive-sequence>.chart-panel:nth-child(4){grid-column:1/-1}
+.executive-sequence>.chart-panel .chart-svg{height:320px;min-height:320px}
+.executive-sequence>.chart-panel .chart-svg-pareto{height:auto;min-height:0;width:100%;display:block}
+.executive-sequence .chart-svg-pareto .chart-axis{font-size:16px}
+.executive-sequence .chart-svg-pareto .chart-title{font-size:20px}
+.executive-summary{border-color:#d4e0ea;box-shadow:none;padding:20px}
+.executive-summary .bar-row{font-size:15px;border-color:#dce6ee;padding:10px 0}
+.target-banner{border-color:#c8d9e7}
+.target-banner h2{color:#204e73}
+.metric{border-color:#d4e0ea;box-shadow:0 3px 12px rgba(23,52,79,.05)}
+.metric.good{border-top-color:#3981ad}
+.metric:first-child{background:linear-gradient(145deg,#174a72,#2676a7)}
+.chart-bar{fill:#3979ad}.chart-bar-machine{fill:#244f77}.chart-bar-loss{fill:#c6504b}.chart-target{stroke:#c6504b}
+.data-table th{background:#edf4f9;color:#335b79}
+.primary{background:#145b8d!important}.secondary{background:#e9f1f7!important;color:#173b5e!important}
+.recent-production,.panel,.chart-panel{border-color:#d4e0ea}
+@media(max-width:1150px){.executive-sequence{grid-template-columns:repeat(2,minmax(0,1fr))}.executive-sequence>.chart-panel:nth-child(4){grid-column:1/-1}.dashboard-heading>.filters{grid-template-columns:repeat(3,minmax(120px,1fr))}}
+@media(max-width:700px){.executive-sequence{grid-template-columns:1fr}.executive-sequence>.chart-panel:nth-child(4){grid-column:1}.dashboard-heading>.filters{grid-template-columns:1fr 1fr}}
+.executive-sequence{grid-template-columns:minmax(0,1fr);gap:18px}
+.executive-sequence>.chart-panel,.executive-sequence>.chart-panel:nth-child(4){grid-column:1/-1}
+.executive-sequence>.chart-panel .chart-svg{height:auto;min-height:0;width:100%;display:block}
+.executive-sequence>.chart-panel .chart-svg-trend{height:440px;min-height:360px}
+.chart-svg-trend .chart-axis,.chart-svg-trend .chart-legend{font-size:17px}
+.chart-svg-trend .chart-title{font-size:20px}
+.chart-line{fill:none;stroke:#286b9c;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.chart-area{fill:rgba(57,121,173,.12);stroke:none}
+.chart-point{fill:#fff;stroke:#286b9c;stroke-width:3}
+.summary-alert-grid{display:grid;grid-template-columns:minmax(260px,.85fr) minmax(0,2fr);gap:16px;align-items:stretch;margin-top:16px}
+.summary-alert-grid>.panel{margin-top:0}
+.summary-alert-grid .executive-summary{padding:22px}
+.summary-alert-grid [aria-label="แจ้งเตือน OEE"]{min-width:0}
+.summary-alert-grid [aria-label="แจ้งเตือน OEE"] h2{margin-top:0}
+@media(max-width:850px){.summary-alert-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.executive-sequence>.chart-panel .chart-svg-trend{height:340px;min-height:300px}}
+.executive-content.executive-sequence{display:grid!important;grid-template-columns:minmax(0,1fr)!important;width:100%!important;max-width:none!important}
+.executive-sequence>.chart-panel{grid-column:1/-1!important;width:100%!important;max-width:none!important}
+.executive-sequence>.chart-panel .chart-svg-trend{height:auto;min-height:0;aspect-ratio:1200 / 440}
+.executive-sequence>.chart-panel .chart-svg:not(.chart-svg-trend){height:auto;min-height:0;aspect-ratio:760 / 250}
+.executive-sequence>.chart-panel .chart-svg-pareto{width:100%;height:auto;min-height:0;aspect-ratio:auto!important}
+.executive-sequence .chart-axis,.executive-sequence .chart-legend,.executive-sequence .chart-title{fill:#111}
+.executive-sequence .chart-svg-pareto .chart-axis{font-size:21px}
+.executive-sequence .chart-svg-pareto .chart-title{font-size:24px}
+.executive-sequence h2{color:#111}
+.tabs .tab[data-view="history"]:before{content:'▤'}
+.tabs .tab[data-view="settings"]:before{content:'⚙'}
+.machine-entry-field{display:flex;flex-direction:column;gap:7px}
+.machine-entry-field label{display:flex;flex-direction:column;gap:5px}
+.machine-entry-field button{align-self:flex-start}
+.executive-content.executive-sequence{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:none}
+.executive-sequence>.chart-panel{grid-column:1/-1;width:100%;max-width:none}
+.executive-sequence>.chart-panel .chart-svg-trend{height:auto;min-height:0;aspect-ratio:1200 / 440}
+.executive-sequence>.chart-panel .chart-svg:not(.chart-svg-trend){height:auto;min-height:0;aspect-ratio:760 / 250}
+.chart-point-marker{cursor:pointer;pointer-events:all}
+.machine-point-marker{cursor:pointer;pointer-events:all}
+.chart-point-marker:focus{stroke:#17344f;stroke-width:5;outline:none}
+.chart-point-readout{padding:12px 15px;margin:8px 0 0;border-radius:9px;background:#e9f2f8;color:#173b5e;font-weight:700;min-height:44px}
+.tabs .tab[data-view="guide"]:before{content:'?'}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">OEE</div>
+      <div><strong>FactoryFlow · OEE</strong><span>ระบบติดตามภาพรวมและบันทึกการผลิต</span></div>
+    </div>
+    <div class="top-actions">
+      <span id="saveStatus" class="save-status">พร้อมใช้งาน</span>
+      <button id="exportJsonBtn" class="ghost">สำรองข้อมูล</button>
+      <label class="ghost file-button">นำเข้าข้อมูล<input id="importFile" type="file" accept=".json,.csv"></label>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="panel dataset-banner"><p>ข้อมูลย้อนหลังตั้งแต่ 1 ม.ค. 2023 – 30 พ.ย. 2026</p></div>
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <button class="tab active" data-view="dashboard">ภาพรวมการผลิต</button>
+      <button class="tab" data-view="entry">บันทึกการผลิต</button>
+      <button class="tab" data-view="history">ข้อมูลย้อนหลัง</button>
+      <button class="tab" data-view="guide">คู่มือการใช้งาน</button>
+      <button class="tab" data-view="settings">เครื่องจักรและการตั้งค่า</button>
+    </nav>
+
+    <section id="view-dashboard" class="view active">
+      <div class="page-heading dashboard-heading">
+        <div><p class="eyebrow">PRODUCTION OVERVIEW</p><h1>ภาพรวมการผลิต</h1><p class="muted">ติดตามประสิทธิภาพเครื่องจักรและสถานะการผลิตตามช่วงเวลาที่เลือก</p></div>
+        <div class="panel filters filter-panel">
+          <label>จากวันที่<input id="fromDate" type="date"></label>
+          <label>ถึงวันที่<input id="toDate" type="date"></label>
+          <label>เครื่องจักร<select id="machineFilter"><option value="">ทั้งหมด</option></select></label>
+          <label>แสดงผล<select id="reportPeriod"><option value="year">รายปี</option><option value="quarter">รายไตรมาส</option><option value="month">รายเดือน</option></select></label>
+          <label>เลือกช่วง<select id="reportBucket"></select></label>
+          <button class="secondary" id="resetDashboardFilters" type="button">ล้างตัวกรอง</button>
+        </div>
+      </div>
+      <div id="dashboardContent"></div>
+    </section>
+
+    <section id="view-entry" class="view">
+      <div class="page-heading"><div><p class="eyebrow">PRODUCTION RECORD</p><h1>บันทึกการผลิต</h1><p class="muted">กรอกข้อมูลการผลิตหนึ่งใบสั่งผลิตต่อรายการ ระบบตรวจสอบและคำนวณผลให้อัตโนมัติ</p></div><button id="clearFormBtn" class="secondary">ล้างแบบฟอร์ม</button></div>
+      <div class="entry-layout">
+        <form id="entryForm" class="panel form-grid">
+          <input type="hidden" id="editId">
+          <label>วันที่<input id="fDate" type="date" required></label>
+          <div class="machine-entry-field"><label>เครื่องจักร<select id="fMachine" required></select></label><button class="secondary" id="addMachineShortcut" type="button">＋ เพิ่มเครื่องจักร</button></div>
+          <label>เลขที่ใบผลิต (WO)<input id="fWo" required placeholder="เช่น WO-001"></label>
+          <label>รายการ/สินค้า<input id="fSku" required placeholder="เช่น P-101"></label>
+          <label>QC เริ่ม<input id="fQcStart" type="time" required></label>
+          <label>QC สิ้นสุด<input id="fQcEnd" type="time" required></label>
+          <label>พิมพ์เริ่ม<input id="fPrintStart" type="time" required></label>
+          <label>พิมพ์สิ้นสุด<input id="fPrintEnd" type="time" required></label>
+          <label>OK<input id="fOk" type="number" min="0" step="1" required></label>
+          <label>NG<input id="fNg" type="number" min="0" step="1" required></label>
+          <label>Actual speed — ความเร็วจริง<input id="fSpeed" type="number" min="0" step="0.01" required aria-describedby="actualSpeedHelp"><small id="actualSpeedHelp">ความเร็วจริงของใบสั่งผลิตนี้ ไม่ใช่ Ideal speed · ใช้หน่วยเดียวกับความเร็วอ้างอิงของเครื่อง</small></label>
+          <label>เวลาหยุดเครื่อง (นาที)<input id="fStop" type="number" min="0" step="0.1" value="0" required></label>
+          <label>สาเหตุการหยุด<select id="fReason" required></select></label>
+          <label class="wide">หมายเหตุ<textarea id="fNote" rows="2" required placeholder="กรอกหมายเหตุ หรือระบุว่าไม่มีหมายเหตุ"></textarea></label>
+          <div class="form-actions wide"><button class="primary" type="submit" id="saveRowBtn">บันทึกข้อมูล</button><button type="button" class="secondary" id="cancelEditBtn" hidden>ยกเลิกการแก้ไข</button></div>
+          <div id="formMessage" class="form-message wide" role="status"></div>
+        </form>
+        <aside class="panel tips"><h2>ตรวจสอบก่อนบันทึก</h2><ul><li>วันที่และเวลาเริ่ม–จบต้องเรียงถูกต้อง</li><li>OK และ NG ต้องใช้หน่วยเดียวกัน</li><li>หากมีเวลาหยุด ควรระบุสาเหตุ</li><li>ระบบจะเตือนเมื่อ Speed สูงกว่า Ideal speed มากผิดปกติ</li></ul><p class="formula-note">OEE = Availability × Performance × Quality</p></aside>
+      </div>
+    </section>
+
+    <section id="view-history" class="view">
+      <div class="page-heading"><div><p class="eyebrow">HISTORY</p><h1>ข้อมูลย้อนหลัง</h1><p class="muted">ค่าเริ่มต้นแสดงข้อมูลทั้งหมดตั้งแต่ปี 2023 · ค้นหา แก้ไข ลบ และส่งออกข้อมูลที่เก็บไว้ในเครื่องนี้</p></div><button id="exportCsvBtn" class="primary">ส่งออก CSV</button></div>
+      <div id="historySummary" class="history-summary" aria-live="polite"></div>
+      <div class="panel history-controls"><label>จากวันที่<input id="historyFrom" type="date"></label><label>ถึงวันที่<input id="historyTo" type="date"></label><button id="history3yBtn" class="secondary" type="button">ดูย้อนหลัง 3 ปี</button><input id="historySearch" placeholder="ค้นหา WO, สินค้า, เครื่อง หรือหมายเหตุ"><select id="historyMachine"><option value="">ทุกเครื่อง</option></select><select id="historyStatus"><option value="">ทุกสถานะ</option><option value="ok">ปกติ</option><option value="warning">ควรตรวจสอบ</option><option value="error">ข้อมูลไม่ครบ</option></select></div>
+      <div id="historyTable" class="panel table-panel"></div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="page-heading"><div><p class="eyebrow">SETTINGS</p><h1>ตั้งค่าเครื่องจักรและสูตร</h1><p class="muted">ค่าตั้งต้นจาก OEE_Tracker.xlsx แก้ไขได้ และมีผลกับการคำนวณข้อมูลทั้งหมด</p></div><button id="resetSeedBtn" class="danger">คืนค่าชุดเริ่มต้น</button></div>
+      <div class="settings-grid">
+        <form id="generalSettings" class="panel"><h2>ค่าการคำนวณ</h2><label>เป้าหมาย OEE (%)<input id="sTarget" type="number" min="0" max="100" step="0.1"></label><label>นับเวลา QC/เตรียมงานเป็น Planned time<select id="sQcPlanned"><option value="ใช่">ใช่</option><option value="ไม่ใช่">ไม่ใช่</option></select></label><label>ระยะเวลางานสูงสุดที่ยอมรับ (ชั่วโมง)<input id="sMaxHours" type="number" min="1" max="48" step="1"></label><button class="primary" type="submit">บันทึกค่าการคำนวณ</button><div id="settingsMessage" class="form-message"></div></form>
+        <form id="machineSettings" class="panel"><h2>เครื่องจักร</h2><div id="machineRows"></div><button class="secondary" type="button" id="addMachineBtn">เพิ่มเครื่องจักร</button><button class="primary" type="submit">บันทึกเครื่องจักร</button></form>
+        <form id="reasonSettings" class="panel"><h2>สาเหตุการหยุด</h2><textarea id="sReasons" rows="8"></textarea><p class="muted">ใส่หนึ่งสาเหตุต่อบรรทัด</p><button class="primary" type="submit">บันทึกสาเหตุ</button></form>
+      </div>
+    </section>
+
+    <section id="view-guide" class="view">
+      <div class="panel guide"><h1>หลักการทำงานของแอป</h1><ol><li>ตั้งค่าเครื่องจักร ความเร็วอ้างอิง (Ideal speed) เป้าหมาย OEE และการนับเวลา QC ในหน้า “ตั้งค่า”</li><li>บันทึกหนึ่งใบสั่งผลิตต่อรายการ: เครื่อง สินค้า วันที่ เวลา จำนวนดี/เสีย ความเร็วจริง และเวลาหยุด หรือใช้ CSV ตามรูปแบบที่ส่งออกจากระบบ</li><li>ระบบตรวจความครบถ้วน ลำดับเวลา และตัวเลข ใบสั่งผลิตที่ผิดจะไม่นำมาคำนวณ OEE ให้แก้จากข้อมูลย้อนหลัง</li><li>เลือกชุดข้อมูล วันที่ เครื่องจักร รูปแบบช่วงเวลา (เดือน/ไตรมาส/ปี) และช่วงข้อมูลจากตัวกรองด้านบนครั้งเดียว ทุกกราฟ ตารางผลรายเครื่อง ภาพรวม และแจ้งเตือนจะอัปเดตตามตัวกรองเดียวกัน</li><li>กราฟแนวโน้มแสดง OEE เป็นเส้นเทียบเป้าหมาย ส่วนกราฟรายเครื่องเปรียบเทียบ OEE ของเครื่องในช่วงที่เลือก และ Pareto รวมเวลาหยุดแยกตามสาเหตุเรียงจากมากไปน้อย</li><li>Pareto รวมเวลาหยุดแยกตามสาเหตุและเรียงจากมากไปน้อย เพื่อช่วยเลือกปัญหาที่ควรตรวจสอบก่อน</li><li>ตารางเตือนแสดง “OEE ไม่ถึงเป้าหมาย” เมื่อค่าต่ำกว่าเป้าที่ตั้งไว้ ค่าที่เท่ากับเป้าถือว่าถึงเป้า หากข้อมูลไม่พอจะไม่ตัดสินว่าผ่าน</li></ol><h2>การรวมผลหลายใบสั่งผลิต</h2><p>ระบบรวมเวลาทำงานจริงหารเวลาที่จัดไว้เป็น Availability; Performance รวม (เวลาทำงานจริง × Performance ของใบสั่งผลิต) แล้วหารเวลาทำงานจริงรวม; Quality ใช้ผลผลิตดีรวมหารผลผลิตทั้งหมด จากนั้นคูณ A × P × Q ไม่ใช่เฉลี่ยเปอร์เซ็นต์ OEE ของแต่ละใบสั่งผลิตตรง ๆ</p><h2>ข้อมูลตัวอย่างและการเก็บประวัติ</h2><p>ชุด SIM3Y เป็นข้อมูลจำลองรายวันทำงาน 4 เครื่อง ตั้งแต่ต้นปี 2023 ถึง 30 พ.ย. 2026 มีสินค้า 5 แบบ ใช้ปริมาณเมตรและความเร็วเมตร/นาทีเพื่อสาธิต ห้ามรายงานเป็นผลจริง ข้อมูลเดิมไม่ถูกแทนที่ เลือก “ข้อมูลเดิมและรายการที่บันทึกเอง” เพื่อไม่รวมชุดนี้</p><p>ข้อมูลบันทึกในเบราว์เซอร์ของอุปกรณ์นี้ ไม่ใช่ฐานข้อมูลร่วมกันบนอินเทอร์เน็ต การเปิดลิงก์จากเครื่องอื่นจะไม่ได้ข้อมูลที่คุณกรอกเพิ่มโดยอัตโนมัติ ใช้ “สำรองข้อมูล” ดาวน์โหลด JSON และนำเข้าเพื่อย้ายข้อมูล ควรสำรองสม่ำเสมอ การล้างข้อมูลเว็บไซต์อาจทำให้รายการที่บันทึกไว้หาย</p><p>การนำเข้า JSON หรือ CSV ในเวอร์ชันนี้แทนที่ชุดข้อมูลปัจจุบัน จึงควรสำรองก่อนนำเข้า ค่าอ้างอิงและหน่วยต้องตรวจสอบกับหน้างานก่อนใช้ประเมินจริง</p></div>
+      <div class="panel guide"><p class="eyebrow">GUIDE</p><h1>คู่มือใช้งาน</h1><h2>เริ่มต้น</h2><ol><li>เปิดแท็บ <b>บันทึกข้อมูล</b> แล้วกรอกข้อมูลผลิตหนึ่งใบสั่งผลิต</li><li>กดบันทึก ระบบจะอัปเดต Dashboard และเก็บข้อมูลย้อนหลังในเบราว์เซอร์อัตโนมัติ</li><li>ใช้แท็บ <b>ข้อมูลย้อนหลัง</b> เพื่อค้นหา แก้ไข ลบ หรือส่งออก CSV</li><li>ใช้ <b>สำรองข้อมูล</b> เพื่อบันทึกไฟล์ JSON และนำกลับมาใช้บนเครื่องอื่น</li></ol><h2>นิยามสูตร</h2><table class="formula-table"><tr><th>ตัวชี้วัด</th><th>สูตร</th><th>ความหมาย</th></tr><tr><td>Planned</td><td>เวลาจบพิมพ์ − เวลาเริ่ม QC (หรือเริ่มพิมพ์)</td><td>เวลาที่วางแผนให้กระบวนการทำงาน</td></tr><tr><td>Run</td><td>เวลาพิมพ์ − เวลาหยุดเครื่อง</td><td>เวลาที่เครื่องเดินจริง</td></tr><tr><td>Availability</td><td>Run ÷ Planned</td><td>ความพร้อมเดินเครื่อง</td></tr><tr><td>Performance</td><td>Speed จริง ÷ Ideal speed</td><td>ประสิทธิภาพด้านความเร็ว จำกัดสูงสุด 100%</td></tr><tr><td>Quality</td><td>OK ÷ (OK + NG)</td><td>สัดส่วนผลผลิตดี</td></tr><tr><td>OEE</td><td>Availability × Performance × Quality</td><td>ประสิทธิผลโดยรวม</td></tr></table><h2>Ideal speed ใช้ค่าใด</h2><p>ระบบใช้ Ideal speed ตามลำดับ: 1) ค่าเฉพาะของสินค้าในเมนูตั้งค่า (ถ้ามี) 2) ค่า Ideal ของเครื่องจักร และ 3) แจ้งเตือนหากยังไม่มีค่า โดย Ideal speed หมายถึงความเร็วอ้างอิงที่เครื่องควรทำได้ภายใต้เงื่อนไขมาตรฐานและคุณภาพที่ยอมรับ หน่วยคือ m/min ไม่ใช่ความเร็วจริงของแต่ละใบสั่งผลิต</p><h2>การนับเวลา QC เป็น Planned time</h2><p>เมื่อตั้งค่าเป็น “ใช่” ระบบใช้เวลาเริ่ม QC ถึงเวลาจบพิมพ์เป็น Planned time จึงรวมเวลาตรวจสอบ/เตรียมงานไว้ด้วย เมื่อตั้งค่าเป็น “ไม่ใช่” ระบบใช้เวลาเริ่มพิมพ์ถึงเวลาจบพิมพ์เท่านั้น ควรเลือกให้ตรงกับนิยามเวลาที่โรงงานใช้ติดตาม OEE</p><h2>นำเข้าข้อมูลเป็นชุด</h2><p>ระบบรองรับการนำเข้า CSV หลายแถวในครั้งเดียวผ่านปุ่ม “นำเข้าข้อมูล” หากข้อมูลอยู่ใน Excel ให้เลือก Save As → CSV UTF-8 ก่อนนำเข้า เพื่อให้คอลัมน์และหน่วยข้อมูลตรงกับระบบ</p><p class="note">ข้อมูลตัวอย่างจากไฟล์ OEE_Tracker.xlsx ถูกโหลดเป็นประวัติเริ่มต้น เมื่อกดคืนค่าชุดเริ่มต้น ระบบจะล้างข้อมูลที่บันทึกเพิ่มแล้วโหลดชุดตัวอย่างกลับมา</p></div>
+    </section>
+  </main>
+  <script>
+/* Compressed seed extracted from OEE_Tracker.xlsx Data rows. */
+const OEE_SEED_B64 = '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';
+
+</script>
+  <script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
+const pct=n=>Number.isFinite(n)?(n*100).toFixed(2)+'%':'—';
+const STORAGE_KEY='oee-tracker-html-v1';
+const DEFAULT_SETTINGS={
+  target:.70,qcPlanned:'ใช่',maxHours:16,
+  machines:[
+    {code:'M-PT-088',name:'แผนกเครื่องพิมพ์ 3 สี',ideal:60},
+    {code:'M-PT-089',name:'แผนกเครื่องพิมพ์ 3 สี (เครื่อง 2)',ideal:60},
+    {code:'M-PT-090',name:'แผนกเครื่องพิมพ์ 4 สี',ideal:70},
+    {code:'M-PT-091',name:'แผนกเครื่องพิมพ์ 2 สี',ideal:55}
+  ],
+  productIdeals:{},
+  reasons:['ไม่มีการหยุด','เปลี่ยนเพลท','หยุดเครื่อง-ไม่ระบุสาเหตุ','จัดแนวสี','ล้างลูกกลิ้ง','เคลียร์เศษฟิล์ม','รอวัตถุดิบ','QC ตรวจช้า','เครื่องขัดข้อง','อื่นๆ']
+};
+let state=null;
+
+function timeShort(v){return v?String(v).slice(0,5):''}
+function dateShort(v){return v?String(v).slice(0,10):''}
+function clockMinutes(v){const m=/^(\d\d):(\d\d)$/.exec(v||'');return m?Number(m[1])*60+Number(m[2]):NaN}
+function dateTimeMinutes(date,time){if(!date||!time)return NaN;const d=new Date(date+'T'+time);return d.getTime()/60000}
+function diffMinutes(date,start,end){
+  const a=dateTimeMinutes(date,start),b=dateTimeMinutes(date,end);
+  if(!Number.isFinite(a)||!Number.isFinite(b))return NaN;
+  return b>=a?b-a:b+1440-a
+}
+function machine(code){return state.settings.machines.find(x=>x.code===code)}
+function idealFor(row){return Number(state.settings.productIdeals?.[row.sku])||Number(machine(row.machine)?.ideal)||NaN}
+function normalizeRow(row,index){
+  const a=row||{},pick=(key,index)=>Array.isArray(a)?a[index]:a[key];
+  return {
+    id:pick('id')||('seed-'+index+'-'+Math.random().toString(36).slice(2,8)),
+    date:dateShort(pick('date',0)),machine:pick('machine',1)||'',wo:pick('wo',2)||'',sku:pick('sku',3)||'',
+    qcStart:timeShort(pick('qcStart',4)),qcEnd:timeShort(pick('qcEnd',5)),printStart:timeShort(pick('printStart',6)),printEnd:timeShort(pick('printEnd',7)),
+    ok:pick('ok',8)??'',ng:pick('ng',9)??'',speed:pick('speed',10)??'',stop:pick('stop',11)??0,reason:pick('reason',12)||'',note:pick('note',13)||'',source:pick('source',14)||'บันทึกใหม่',
+    createdAt:pick('createdAt')||new Date().toISOString(),updatedAt:pick('updatedAt')||new Date().toISOString()
+  }
+}
+function safeNum(v){return v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):NaN}
+function calc(row){
+  const errors=[],warnings=[];
+  if(!row.date)errors.push('ขาดวันที่'); if(!row.machine)errors.push('ขาดเครื่อง'); if(!row.wo)errors.push('ขาดเลข WO'); if(!row.sku)errors.push('ขาดสินค้า');
+  for(const [k,label] of [['printStart','เวลาเริ่มพิมพ์'],['printEnd','เวลาจบพิมพ์']])if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(row[k]||''))errors.push(label+'ไม่ถูกต้อง');
+  const ok=safeNum(row.ok),ng=safeNum(row.ng),speed=safeNum(row.speed),stop=safeNum(row.stop??0);
+  if(!Number.isFinite(ok)||ok<0)errors.push('OK ไม่ถูกต้อง'); if(!Number.isFinite(ng)||ng<0)errors.push('NG ไม่ถูกต้อง'); if(!Number.isFinite(speed)||speed<0)errors.push('Speed ไม่ถูกต้อง'); if(!Number.isFinite(stop)||stop<0)errors.push('เวลาหยุดไม่ถูกต้อง');
+  const print=diffMinutes(row.date,row.printStart,row.printEnd);
+  const qcStart=/^([01]\d|2[0-3]):[0-5]\d$/.test(row.qcStart||'')?row.qcStart:row.printStart;
+  const planned=diffMinutes(row.date,state.settings.qcPlanned==='ใช่'?qcStart:row.printStart,row.printEnd);
+  const run=print-stop,ideal=idealFor(row),total=ok+ng;
+  if(!Number.isFinite(print)||print<=0)errors.push('ช่วงพิมพ์ไม่ถูกต้อง');
+  if(!Number.isFinite(planned)||planned<=0||planned>Number(state.settings.maxHours)*60)errors.push('Planned time ผิดปกติ');
+  if(Number.isFinite(run)&&run<=0)errors.push('Run time ต้องมากกว่าศูนย์');
+  if(!Number.isFinite(ideal)||ideal<=0)errors.push('ยังไม่มี Ideal speed ของเครื่อง/สินค้า');
+  if(total<=0)errors.push('OK+NG ต้องมากกว่าศูนย์');
+  const qcStartClock=clockMinutes(row.qcStart),qcEndClock=clockMinutes(row.qcEnd),printStartClock=clockMinutes(row.printStart);
+  if(Number.isFinite(qcStartClock)&&Number.isFinite(printStartClock)&&printStartClock<qcStartClock)errors.push('เวลาเริ่มพิมพ์ต้องไม่ก่อนเวลาเริ่ม QC');
+  if(Number.isFinite(qcEndClock)&&Number.isFinite(printStartClock)&&qcEndClock>printStartClock)errors.push('เวลา QC สิ้นสุดหลังเริ่มพิมพ์');
+  if(stop>0&&!row.reason)warnings.push('มีเวลาหยุดแต่ยังไม่ระบุสาเหตุ');
+  if(Number.isFinite(ideal)&&speed>ideal*1.1)warnings.push('Speed สูงกว่า Ideal มากกว่า 10%');
+  if(errors.length)return {row,errors,warnings,valid:false};
+  const availability=run/planned,performance=Math.min(1,speed/ideal),quality=ok/total,oee=availability*performance*quality;
+  return {row,errors,warnings,valid:true,planned,print,run,ideal,ok,ng,speed,stop,total,availability,performance,quality,oee,runPerf:run*performance};
+}
+function aggregate(items){
+  const valid=items.filter(x=>x.valid);
+  if(!valid.length)return {valid:0,total:items.length};
+  const planned=valid.reduce((s,x)=>s+x.planned,0),run=valid.reduce((s,x)=>s+x.run,0),runPerf=valid.reduce((s,x)=>s+x.runPerf,0),ok=valid.reduce((s,x)=>s+x.ok,0),ng=valid.reduce((s,x)=>s+x.ng,0);
+  const availability=planned?run/planned:NaN,performance=run?runPerf/run:NaN,quality=(ok+ng)?ok/(ok+ng):NaN;
+  return {valid:valid.length,total:items.length,planned,run,ok,ng,availability,performance,quality,oee:availability*performance*quality};
+}
+function statusOf(x){return !x.valid?'error':x.warnings.length?'warning':'ok'}
+function save(){
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+  $('saveStatus').textContent='บันทึกล่าสุด '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+}
+function defaultsFromSeed(){
+  let rows=window.__OEE_SEED_ROWS||[];
+  return {settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),rows:rows.map(normalizeRow)}
+}
+async function decodeSeed(){
+  const encoded=typeof OEE_SEED_B64!=='undefined'?OEE_SEED_B64:window.OEE_SEED_B64;
+  if(!encoded)return [];
+  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  if(typeof DecompressionStream==='undefined')return [];
+  const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const text=await new Response(stream).text();
+  return JSON.parse(text);
+}
+function readState(){
+  try{const parsed=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(parsed?.rows&&parsed.settings)return parsed}catch{}
+  return null
+}
+function setView(name){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+  if(name==='dashboard')renderDashboard(); if(name==='history')renderHistory(); if(name==='entry')populateEntryOptions(); if(name==='settings')renderSettings();
+}
+function setOptions(id,values,placeholder){
+  const el=$(id),old=el.value; el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+[...new Set(values.filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join(''); if(values.includes(old))el.value=old;
+}
+function dateRange(){
+  const dates=state.rows.map(r=>r.date).filter(Boolean).sort();
+  if(!$('fromDate').value)$('fromDate').value=dates[0]||'';
+  if(!$('toDate').value)$('toDate').value=dates[dates.length-1]||'';
+}
+function historyRange(){
+  const dates=state.rows.map(r=>r.date).filter(Boolean).sort();
+  const latest=dates[dates.length-1]||'';
+  if(!$('historyTo').value)$('historyTo').value=latest;
+  if(!$('historyFrom').value){
+    if(latest){$('historyFrom').value=dates[0]||'2023-01-01'}
+    else $('historyFrom').value='';
+  }
+}
+function setHistoryThreeYears(){
+  const dates=state.rows.map(r=>r.date).filter(Boolean).sort(),latest=dates.at(-1)||'';
+  if(!latest)return;
+  const end=new Date(latest+'T00:00:00Z'),start=new Date(end);start.setUTCFullYear(start.getUTCFullYear()-3);start.setUTCDate(start.getUTCDate()+1);
+  $('historyFrom').value=start.toISOString().slice(0,10);$('historyTo').value=latest;
+  $('historySearch').value='';$('historyMachine').value='';$('historyStatus').value='';historyPage=0;renderHistory();
+}
+function showAllData(){
+  const dates=state.rows.map(r=>r.date).filter(Boolean).sort();
+  $('fromDate').value=$('historyFrom').value=dates[0]||'2023-01-01';
+  $('toDate').value=$('historyTo').value=dates.at(-1)||'';
+  ['machineFilter','historySearch','historyMachine','historyStatus'].forEach(id=>$(id).value='');
+  chartPeriods.selected='';chartPeriods.paretoSelected='';
+  renderAll();renderHistory();
+}
+function filteredRows(){
+  const from=$('fromDate').value,to=$('toDate').value,m=$('machineFilter').value;
+  return state.rows.filter(r=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!m||r.machine===m));
+}
+function metricCard(label,value,sub,target){
+  const cls=Number.isFinite(value)?(value>=target?'good':value>=target-.1?'warn':'bad'):'bad';
+  return '<div class="metric '+cls+'"><span class="label">'+label+'</span><strong>'+pct(value)+'</strong><small>'+esc(sub)+'</small></div>'
+}
+function barRows(entries,formatter){
+  if(!entries.length)return '<div class="empty">ยังไม่มีข้อมูลในช่วงนี้</div>';
+  const max=Math.max(...entries.map(x=>x.value),1);
+  return entries.map(x=>'<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,x.value/max*100)+'%"></div></div><span class="bar-value">'+esc(formatter?formatter(x.value):fmt(x.value))+'</span></div>').join('')
+}
+const chartPeriods={daily:'year',machine:'year',selected:'',pareto:'year',paretoSelected:'',alerts:'year',alertsSelected:'',summary:'year',summarySelected:''};
+const periodNames={month:'รายเดือน',quarter:'รายไตรมาส',year:'รายปี'};
+function periodKey(date,unit){
+  if(unit==='year')return date.slice(0,4);
+  if(unit==='quarter')return date.slice(0,4)+' Q'+Math.ceil(Number(date.slice(5,7))/3);
+  if(unit==='month')return date.slice(0,7);
+  if(unit==='week'){const d=new Date(date+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)}
+  return date;
+}
+function periodControl(id,value){return '<label>แสดงผล <select id="'+id+'">'+Object.entries(periodNames).map(([k,v])=>'<option value="'+k+'"'+(k===value?' selected':'')+'>'+v+'</option>').join('')+'</select></label>'}
+function chartLabel(value){return value}
+function dailyOeeChart(rows,target){
+  const map=new Map();
+  rows.forEach(r=>{const key=periodKey(r.date,chartPeriods.daily);if(!map.has(key))map.set(key,[]);map.get(key).push(calc(r))});
+  const entries=[...map].sort((a,b)=>a[0].localeCompare(b[0])).map(([label,items])=>({label,value:aggregate(items).oee})).filter(x=>Number.isFinite(x.value));
+  const width=1200,height=440,left=78,right=36,top=54,bottom=76,plotH=280,plotW=width-left-right,axisMax=1;
+  let svg='<svg class="chart-svg chart-svg-trend" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="แนวโน้ม OEE เทียบเป้าหมาย"><title>แนวโน้ม OEE เทียบเป้าหมาย</title>';
+  [0,25,50,75,100].forEach(tick=>{const value=tick/100,y=top+plotH-plotH*value/axisMax;svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" class="chart-grid"></line><text x="'+(left-12)+'" y="'+(y+6)+'" text-anchor="end" class="chart-axis">'+tick+'%</text>'});
+  if(entries.length){
+    const targetY=top+plotH-plotH*Math.max(0,Math.min(axisMax,target))/axisMax;svg+='<line x1="'+left+'" y1="'+targetY+'" x2="'+(width-right)+'" y2="'+targetY+'" class="chart-target"></line>';
+    const pts=entries.map((x,i)=>({x:left+(entries.length===1?plotW/2:plotW*i/(entries.length-1)),y:top+plotH-plotH*Math.min(axisMax,x.value)/axisMax,...x}));
+    const area='M '+pts[0].x+' '+(top+plotH)+' '+pts.map(p=>'L '+p.x+' '+p.y).join(' ')+' L '+pts.at(-1).x+' '+(top+plotH)+' Z';
+    svg+='<path d="'+area+'" class="chart-area"></path><polyline points="'+pts.map(p=>p.x+','+p.y).join(' ')+'" class="chart-line"></polyline>';
+    const labelStep=Math.max(1,Math.ceil(entries.length/18));
+    pts.forEach((p,i)=>{const tip=esc(p.label+' · OEE '+pct(p.value));svg+='<circle cx="'+p.x+'" cy="'+p.y+'" r="7" class="chart-point chart-point-marker" tabindex="0" role="button" aria-label="'+tip+' คลิกเพื่อดูค่า" data-tooltip="'+tip+'"><title>'+tip+'</title></circle>';if(i%labelStep===0||i===pts.length-1)svg+='<text x="'+p.x+'" y="'+(top+plotH+30)+'" text-anchor="middle" class="chart-axis">'+esc(p.label)+'</text>'});
+    svg+='<text x="'+(width-right-6)+'" y="'+(targetY-10)+'" text-anchor="end" class="chart-legend">เป้าหมาย '+pct(target)+'</text><rect x="'+(width-right-82)+'" y="18" width="14" height="14" rx="7" class="chart-point"></rect><text x="'+(width-right-60)+'" y="30" class="chart-legend">OEE</text>';
+  }else svg+='<text x="'+(width/2)+'" y="'+(top+plotH/2)+'" text-anchor="middle" class="chart-empty">ยังไม่มีข้อมูลที่คำนวณได้ในช่วงนี้</text>';
+  svg+='</svg>';
+  return '<div class="panel chart-panel chart-panel-wide"><h2>OEE '+periodNames[chartPeriods.daily]+'เทียบเป้าหมาย</h2><p class="mini">แนวโน้ม OEE ตามช่วงเวลาที่เลือก · เส้นประคือเป้าหมาย · ไม่แสดง A/P/Q</p>'+svg+'<p id="trendPointReadout" class="chart-point-readout" aria-live="polite">ชี้หรือคลิกจุดบนกราฟเพื่อดูค่า OEE ของช่วงนั้น</p></div>'
+}
+function machineOeeChart(rows,target){
+  const periods=[...new Set(rows.map(r=>periodKey(r.date,chartPeriods.machine)))].sort();
+  if(!periods.includes(chartPeriods.selected))chartPeriods.selected=periods.at(-1)||'';
+  rows=rows.filter(r=>periodKey(r.date,chartPeriods.machine)===chartPeriods.selected);
+  const entries=state.settings.machines.map(m=>{const items=rows.filter(r=>r.machine===m.code).map(calc);return {label:m.code,value:aggregate(items).oee,count:items.length}}).filter(x=>Number.isFinite(x.value));
+  const width=760,height=250,left=58,right=18,top=28,bottom=52,plotH=150,plotW=width-left-right,step=entries.length?plotW/entries.length:plotW,barW=Math.max(24,step*.58);
+  let svg='<svg class="chart-svg" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="กราฟ OEE แยกตามเครื่องจักร"><title>OEE รายเครื่อง</title>';
+  for(let i=0;i<=4;i++){const y=top+plotH-(plotH*i/4);svg+='<line x1="'+left+'" y1="'+y+'" x2="'+(width-right)+'" y2="'+y+'" class="chart-grid"></line><text x="'+(left-8)+'" y="'+(y+4)+'" text-anchor="end" class="chart-axis">'+(i*25)+'%</text>'}
+  const targetY=top+plotH-(plotH*Math.max(0,Math.min(1,target)));svg+='<line x1="'+left+'" y1="'+targetY+'" x2="'+(width-right)+'" y2="'+targetY+'" class="chart-target"></line>';
+  entries.forEach((x,i)=>{const bx=left+i*step+(step-barW)/2,bh=plotH*x.value,y=top+plotH-bh,tip=esc(x.label+' · OEE '+pct(x.value)+' · '+x.count+' งาน');svg+='<rect x="'+bx.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="2" class="chart-bar chart-bar-machine machine-point-marker" tabindex="0" role="button" aria-label="'+tip+' คลิกเพื่อดูค่า" data-tooltip="'+tip+'"><title>'+tip+'</title></rect><text x="'+(bx+barW/2).toFixed(1)+'" y="'+(top+plotH+23)+'" text-anchor="middle" class="chart-axis">'+esc(x.label)+'</text>'});
+  svg+='<text x="'+(left+4)+'" y="16" class="chart-title">OEE รายเครื่อง</text><text x="'+(width-115)+'" y="19" class="chart-legend">เส้นเป้า '+pct(target)+'</text></svg>';
+  return '<div class="panel chart-panel"><h2>OEE รายเครื่อง — '+periodNames[chartPeriods.machine]+'</h2><p class="mini">ช่วง '+esc(chartPeriods.selected||'ไม่พบข้อมูล')+' · เปรียบเทียบเครื่องจักรตามตัวกรองด้านบน</p>'+svg+'<p id="machinePointReadout" class="chart-point-readout" aria-live="polite">ชี้หรือคลิกแท่งกราฟเพื่อดูค่า OEE ของเครื่อง</p></div>'
+}
+function paretoChart(items){
+  const periods=[...new Set(items.map(x=>periodKey(x.row.date,chartPeriods.pareto)))].sort();
+  if(!periods.includes(chartPeriods.paretoSelected))chartPeriods.paretoSelected=periods.at(-1)||'';
+  items=items.filter(x=>periodKey(x.row.date,chartPeriods.pareto)===chartPeriods.paretoSelected);
+  const counts=new Map();items.filter(x=>x.valid&&x.stop>0).forEach(x=>{const key=x.row.reason||'ไม่ระบุสาเหตุ';counts.set(key,(counts.get(key)||0)+x.stop)});
+  const entries=[...counts].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value);
+  const width=1400,height=Math.max(380,entries.length*58+110),left=210,right=90,top=60,bottom=50,plotW=width-left-right,barH=36,max=Math.max(...entries.map(x=>x.value),1);
+  let svg='<svg class="chart-svg chart-svg-pareto" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Pareto นาทีที่หยุดเครื่องตามสาเหตุ"><title>Pareto นาทีที่หยุดเครื่องตามสาเหตุ</title>';
+  if(entries.length){const ticks=4;for(let i=0;i<=ticks;i++){const x=left+plotW*i/ticks;svg+='<line x1="'+x+'" y1="'+top+'" x2="'+x+'" y2="'+(height-bottom)+'" class="chart-grid"></line><text x="'+x+'" y="'+(top-8)+'" text-anchor="middle" class="chart-axis">'+fmt(max*i/ticks)+'</text>'}
+    entries.forEach((x,i)=>{const y=top+i*58,w=plotW*x.value/max;svg+='<text x="'+(left-14)+'" y="'+(y+25)+'" text-anchor="end" class="chart-axis">'+esc(x.label)+'</text><rect x="'+left+'" y="'+y+'" width="'+w.toFixed(1)+'" height="'+barH+'" rx="4" class="chart-bar chart-bar-loss" data-tooltip="'+esc(x.label)+' · '+fmt(x.value)+' นาที"></rect><text x="'+(left+w+10)+'" y="'+(y+25)+'" class="chart-axis">'+fmt(x.value)+' นาที</text>'})
+  }else svg+='<text x="'+(width/2)+'" y="'+(height/2)+'" text-anchor="middle" class="chart-empty">ยังไม่มีการบันทึกเวลาหยุด</text>';
+  svg+='<text x="8" y="17" text-anchor="start" class="chart-title">นาทีที่หยุดเครื่องตามสาเหตุ</text></svg>';
+  return '<div class="panel chart-panel"><h2>Pareto: นาทีที่หยุดเครื่องตามสาเหตุ</h2><p class="mini">ช่วง '+esc(chartPeriods.paretoSelected||'ไม่พบข้อมูล')+' · เรียงสาเหตุตามเวลาหยุดจากมากไปน้อย</p>'+svg+'</div>'
+}
+function renderDashboard(){
+  dateRange(); setOptions('machineFilter',state.settings.machines.map(x=>x.code),'ทั้งหมด');
+  const rows=filteredRows(),items=rows.map(calc),m=aggregate(items),target=Number.isFinite(Number(state.settings.target))?Number(state.settings.target):.7;
+  const reportPeriod=$('reportPeriod').value||'year';
+  chartPeriods.daily=chartPeriods.machine=chartPeriods.pareto=chartPeriods.alerts=chartPeriods.summary=reportPeriod;
+  const reportPeriods=[...new Set(rows.map(r=>periodKey(r.date,reportPeriod)))].sort();
+  if(!reportPeriods.includes(chartPeriods.selected))chartPeriods.selected=reportPeriods.at(-1)||'';
+  chartPeriods.paretoSelected=chartPeriods.alertsSelected=chartPeriods.summarySelected=chartPeriods.selected;
+  $('reportBucket').innerHTML=reportPeriods.map(p=>'<option value="'+esc(p)+'">'+esc(p)+'</option>').join('');
+  $('reportBucket').value=chartPeriods.selected;
+  const valid=items.filter(x=>x.valid),errors=items.filter(x=>!x.valid),warnings=items.filter(x=>x.valid&&x.warnings.length);
+  const selectedMachine=$('machineFilter').value||'ทุกเครื่อง';
+  let html='';
+  html+='<div class="panel target-banner"><div><span class="eyebrow">เป้าหมายประสิทธิภาพ</span><h2>เป้าหมาย OEE '+pct(target)+'</h2><p class="mini">คำนวณจากข้อมูลการผลิตตามเครื่องจักรและช่วงเวลาที่เลือก</p></div><div class="target-state">'+(Number.isFinite(m.oee)?(m.oee>=target?'<span class="pill ok">ถึงเป้าหมาย</span>':'<span class="pill error">ต่ำกว่าเป้าหมาย</span>'):'<span class="pill warning">ข้อมูลไม่เพียงพอ</span>')+'</div></div>';
+  html+='<div class="cards">'+metricCard('OEE',m.oee,'A × P × Q · '+m.valid+'/'+m.total+' ใบสั่งผลิต',target)+metricCard('Availability',m.availability,'Run ÷ Planned',target)+metricCard('Performance',m.performance,'ถ่วงด้วย Run time',target)+metricCard('Quality',m.quality,'OK ÷ (OK + NG)',target)+'</div>';
+  const recent=[...rows].sort((a,b)=>b.date.localeCompare(a.date)||String(b.printEnd||'').localeCompare(String(a.printEnd||''))).slice(0,5);
+  html+='<section class="panel recent-production"><div class="recent-heading"><div><p class="eyebrow">LATEST RECORDS</p><h2>รายการผลิตล่าสุด</h2><p class="mini">แสดงรายการล่าสุดตามวันที่และเวลาสิ้นสุดการผลิต</p></div><button class="primary" type="button" data-new-entry>+ บันทึกการผลิต</button></div>'+(recent.length?'<div class="table-responsive"><table class="data-table"><thead><tr><th>วันที่</th><th>เครื่องจักร</th><th>ใบสั่งผลิต (WO)</th><th>สินค้า</th><th>OK</th><th>NG</th><th>OEE</th><th>สถานะ</th><th></th></tr></thead><tbody>'+recent.map(r=>{const x=calc(r),st=statusOf(x);return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.machine)+'</td><td>'+esc(r.wo)+'</td><td>'+esc(r.sku)+'</td><td>'+fmt(safeNum(r.ok))+'</td><td>'+fmt(safeNum(r.ng))+'</td><td>'+pct(x.oee)+'</td><td><span class="pill '+st+'">'+(st==='ok'?'ปกติ':st==='warning'?'ควรตรวจสอบ':'ข้อมูลไม่ครบ')+'</span></td><td><button class="secondary mini-btn" data-edit="'+esc(r.id)+'">แก้ไข</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">ยังไม่มีรายการผลิตในช่วงที่เลือก</div>')+'</section>';
+  if(errors.length)html+='<div class="panel"><b>มี '+errors.length+' ใบสั่งผลิตที่ยังไม่นับใน OEE</b><ul class="warning-list">'+errors.slice(0,5).map(x=>'<li><span>เครื่อง '+esc(x.row.machine||'ไม่ระบุเครื่อง')+' · '+esc(x.row.wo||'ไม่ระบุ WO')+' · '+esc(x.errors.join(', '))+'</span> <button class="secondary mini-btn" data-edit="'+esc(x.row.id)+'">แก้ไข</button></li>').join('')+(errors.length>5?'<li>และอีก '+(errors.length-5)+' รายการ ดูรายละเอียดในข้อมูลย้อนหลัง</li>':'')+'</ul></div>';
+  const summaryRows=rows.filter(r=>periodKey(r.date,chartPeriods.summary)===chartPeriods.summarySelected),summaryItems=summaryRows.map(calc),summary=aggregate(summaryItems),summaryErrors=summaryItems.filter(x=>!x.valid).length;
+  html+='<div class="executive-content executive-sequence">'+dailyOeeChart(rows,target)+machineOeeChart(rows,target)+paretoChart(items)+'</div>';
+  const machineRows=rows.filter(r=>periodKey(r.date,chartPeriods.machine)===chartPeriods.selected);
+  html+='<div class="panel"><h2>ผลรายเครื่องแบบเต็ม · '+esc(periodNames[reportPeriod])+' '+esc(chartPeriods.selected||'')+'</h2><p class="mini">แสดงผลตามตัวกรองวันที่ เครื่องจักร และช่วงเวลาที่เลือกด้านบน</p>'+renderMachineTable(machineRows,target)+'</div>';
+  html+='<div class="summary-alert-grid"><div class="panel executive-summary"><h2>ภาพรวมช่วงที่เลือก</h2><p class="mini">'+esc(chartPeriods.selected||'ไม่พบข้อมูล')+' · ใช้ตัวกรองด้านบน</p><div class="bar-row"><span>ใบสั่งผลิตทั้งหมด</span><strong>'+summaryRows.length.toLocaleString('th-TH')+'</strong></div><div class="bar-row"><span>คำนวณ OEE ได้</span><strong>'+summary.valid.toLocaleString('th-TH')+'</strong></div><div class="bar-row"><span>ต้องตรวจสอบ</span><strong>'+summaryErrors.toLocaleString('th-TH')+'</strong></div><div class="bar-row"><span>OEE เป้าหมาย</span><strong>'+pct(target)+'</strong></div></div>'+oeeAlerts(rows,target)+'</div>';
+  $('dashboardContent').innerHTML=html;
+  document.querySelectorAll('.chart-svg-trend .chart-point-marker').forEach(point=>{
+    const showPoint=()=>{$('trendPointReadout').textContent=point.dataset.tooltip||''};
+    point.addEventListener('mouseenter',showPoint);point.addEventListener('focus',showPoint);point.addEventListener('click',showPoint);
+    point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPoint()}});
+  });
+  document.querySelectorAll('.chart-bar-machine.machine-point-marker').forEach(point=>{
+    const showPoint=()=>{$('machinePointReadout').textContent=point.dataset.tooltip||''};
+    point.addEventListener('mouseenter',showPoint);point.addEventListener('focus',showPoint);point.addEventListener('click',showPoint);
+    point.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPoint()}});
+  });
+  $('reportPeriod').onchange=()=>{chartPeriods.selected='';renderDashboard()};
+  $('reportBucket').onchange=e=>{chartPeriods.selected=e.target.value;renderDashboard()};
+}
+function renderMachineTable(rows,target){
+  const map=new Map();for(const r of rows){const x=calc(r);if(!map.has(r.machine))map.set(r.machine,[]);map.get(r.machine).push(x)}
+  const body=[...map].map(([machine,items])=>{const a=aggregate(items),name=state.settings.machines.find(m=>m.code===machine)?.name||'';return '<tr><td>'+esc(machine)+'</td><td>'+esc(name)+'</td><td>'+items.length+'</td><td>'+a.valid+'/'+a.total+'</td><td>'+fmt(a.planned)+'</td><td>'+fmt(a.run)+'</td><td>'+fmt(a.ok)+'</td><td>'+fmt(a.ng)+'</td><td>'+fmt(items.reduce((s,x)=>s+(x.valid?x.stop:0),0))+'</td><td>'+pct(a.availability)+'</td><td>'+pct(a.performance)+'</td><td>'+pct(a.quality)+'</td><td><b>'+pct(a.oee)+'</b></td><td>'+pct(a.oee-target)+'</td></tr>'}).join('');
+  return '<div class="table-responsive"><table class="data-table full-results"><thead><tr><th>เครื่อง</th><th>ชื่อ/แผนก</th><th>จำนวนงาน</th><th>คำนวณได้</th><th>Planned (นาที)</th><th>Run (นาที)</th><th>OK</th><th>NG</th><th>หยุด (นาที)</th><th>Availability</th><th>Performance</th><th>Quality</th><th>OEE</th><th>เทียบเป้า</th></tr></thead><tbody>'+body+'</tbody></table></div>'
+}
+function renderDailyBars(rows,target){
+  const map=new Map();for(const r of rows){if(!map.has(r.date))map.set(r.date,[]);map.get(r.date).push(calc(r))}
+  const entries=[...map].sort().map(([label,items])=>({label,value:aggregate(items).oee})).filter(x=>Number.isFinite(x.value));
+  return entries.length?entries.map(x=>'<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,x.value*100)+'%;background:'+(x.value>=target?'#36a980':x.value>=target-.1?'#e5b84a':'#d16b6b')+'"></div></div><span class="bar-value">'+pct(x.value)+'</span></div>').join(''):'<div class="empty">ยังไม่มีข้อมูลที่คำนวณได้</div>'
+}
+function populateEntryOptions(){
+  setOptions('fMachine',state.settings.machines.map(x=>x.code),'เลือกเครื่อง');
+  setOptions('fReason',state.settings.reasons,'ไม่ระบุ');
+}
+function clearForm(){
+  $('entryForm').reset();$('editId').value='';$('fStop').value=0;if([...$('fReason').options].some(o=>o.value==='ไม่มีการหยุด'))$('fReason').value='ไม่มีการหยุด';$('saveRowBtn').textContent='บันทึกข้อมูล';$('cancelEditBtn').hidden=true;$('formMessage').textContent='';
+}
+function fillForm(row){
+  for(const [id,key] of [['fDate','date'],['fMachine','machine'],['fWo','wo'],['fSku','sku'],['fQcStart','qcStart'],['fQcEnd','qcEnd'],['fPrintStart','printStart'],['fPrintEnd','printEnd'],['fOk','ok'],['fNg','ng'],['fSpeed','speed'],['fStop','stop'],['fReason','reason'],['fNote','note']])$(id).value=row[key]??'';
+  $('editId').value=row.id;$('saveRowBtn').textContent='บันทึกการแก้ไข';$('cancelEditBtn').hidden=false;setView('entry');window.scrollTo({top:0,behavior:'smooth'})
+}
+function formRow(){return normalizeRow({id:$('editId').value||undefined,date:$('fDate').value,machine:$('fMachine').value,wo:$('fWo').value.trim(),sku:$('fSku').value.trim(),qcStart:$('fQcStart').value,qcEnd:$('fQcEnd').value,printStart:$('fPrintStart').value,printEnd:$('fPrintEnd').value,ok:$('fOk').value,ng:$('fNg').value,speed:$('fSpeed').value,stop:$('fStop').value,reason:$('fReason').value,note:$('fNote').value.trim(),source:'บันทึกใหม่'})}
+function handleSubmit(e){
+  e.preventDefault();const row=formRow(),msg=$('formMessage');
+  const missing=[['date','วันที่'],['machine','เครื่องจักร'],['wo','เลขที่ใบผลิต'],['sku','รายการ/สินค้า'],['qcStart','เวลา QC เริ่ม'],['qcEnd','เวลา QC สิ้นสุด'],['printStart','เวลาพิมพ์เริ่ม'],['printEnd','เวลาพิมพ์สิ้นสุด'],['ok','OK'],['ng','NG'],['speed','Speed'],['stop','เวลาหยุดเครื่อง'],['reason','สาเหตุการหยุด'],['note','หมายเหตุ']].filter(([key])=>String(row[key]??'').trim()==='').map(([,label])=>label);
+  if(missing.length){msg.textContent='กรุณากรอกข้อมูลให้ครบทุกช่อง: '+missing.join(', ');msg.style.color='#a23939';return}
+  const check=calc(row);
+  if(check.errors.length){msg.textContent='ข้อมูลไม่ถูกต้อง กรุณาแก้ไข: '+check.errors.join(' · ');msg.style.color='#a23939';return}
+  if(check.warnings.length&&!confirm('ข้อมูลมีจุดที่ควรตรวจสอบ:\n'+check.warnings.join('\n')+'\n\nต้องการบันทึกต่อหรือไม่?'))return;
+  const idx=state.rows.findIndex(x=>x.id===row.id);row.updatedAt=new Date().toISOString();if(idx>=0)state.rows[idx]=row;else{row.id='row-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);state.rows.push(row)}
+  save();msg.textContent='บันทึกแล้ว · Dashboard และประวัติอัปเดตทันที';msg.style.color='var(--teal)';clearForm();renderAll()
+}
+let historyPage=0,historyFilterKey='';
+function renderHistory(){
+  historyRange();
+  setOptions('historyMachine',state.settings.machines.map(x=>x.code),'ทุกเครื่อง');
+  const from=$('historyFrom').value,to=$('historyTo').value,q=$('historySearch').value.toLowerCase(),machineValue=$('historyMachine').value,status=$('historyStatus').value;
+  const rows=state.rows.map(r=>({r,x:calc(r)})).filter(({r,x})=>(!from||r.date>=from)&&(!to||r.date<=to)&&(!q||[r.date,r.machine,r.wo,r.sku,r.reason,r.note].join(' ').toLowerCase().includes(q))&&(!machineValue||r.machine===machineValue)&&(!status||statusOf(x)===status)).sort((a,b)=>b.r.date.localeCompare(a.r.date)||b.r.printStart.localeCompare(a.r.printStart));
+  const filterKey=[from,to,q,machineValue,status].join('|');
+  if(filterKey!==historyFilterKey){historyPage=0;historyFilterKey=filterKey}
+  const pages=Math.max(1,Math.ceil(rows.length/100));historyPage=Math.min(historyPage,pages-1);
+  const pageRows=rows.slice(historyPage*100,(historyPage+1)*100);
+  const summary=aggregate(rows.map(item=>item.x)),warnings=rows.filter(item=>item.x.valid&&item.x.warnings.length).length,errors=rows.filter(item=>!item.x.valid).length;
+  $('historySummary').innerHTML='<div class="history-summary-item"><span>เคสทั้งหมด</span><strong>'+rows.length.toLocaleString('en-US')+'</strong><small>ตามตัวกรองปัจจุบัน</small></div><div class="history-summary-item"><span>คำนวณ OEE ได้</span><strong>'+summary.valid.toLocaleString('en-US')+'</strong><small>จาก '+summary.total.toLocaleString('en-US')+' เคส</small></div><div class="history-summary-item"><span>ควรตรวจสอบ</span><strong>'+warnings.toLocaleString('en-US')+'</strong><small>มีคำเตือน</small></div><div class="history-summary-item"><span>ข้อมูลไม่ครบ</span><strong>'+errors.toLocaleString('en-US')+'</strong><small>ยังไม่นับใน OEE</small></div>';
+  if(!rows.length){$('historyTable').innerHTML='<div class="empty">ไม่พบรายการที่ตรงกับตัวกรองปัจจุบัน — ลองขยายช่วงวันที่หรือล้างคำค้น</div>';return}
+  $('historyTable').innerHTML='<div class="history-controls"><button data-page="-1" '+(historyPage===0?'disabled':'')+'>ก่อนหน้า</button><span>หน้า '+(historyPage+1)+' / '+pages+' · หน้าละ 100 รายการ · รวม '+rows.length+' รายการ</span><button data-page="1" '+(historyPage>=pages-1?'disabled':'')+'>ถัดไป</button></div><table class="data-table"><thead><tr><th>วันที่</th><th>เครื่อง</th><th>WO</th><th>สินค้า</th><th>OK</th><th>NG</th><th>Speed</th><th>OEE</th><th>สถานะ</th><th>รายละเอียดที่ต้องตรวจ</th><th>จัดการ</th></tr></thead><tbody>'+pageRows.map(({r,x})=>{const status=statusOf(x),detail=status==='error'?x.errors.join(' · '):status==='warning'?x.warnings.join(' · '):'ข้อมูลครบถ้วน';return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.machine)+'</td><td>'+esc(r.wo)+'</td><td>'+esc(r.sku)+'</td><td>'+fmt(safeNum(r.ok))+'</td><td>'+fmt(safeNum(r.ng))+'</td><td>'+fmt(safeNum(r.speed))+'</td><td>'+pct(x.oee)+'</td><td><span class="pill '+status+'">'+(status==='ok'?'ปกติ':status==='warning'?'ควรตรวจสอบ':'ข้อมูลไม่ครบ')+'</span></td><td class="validation-detail '+status+'">'+esc(detail)+'</td><td><button class="secondary mini-btn" data-edit="'+esc(r.id)+'">แก้ไข</button> <button class="danger mini-btn" data-delete="'+esc(r.id)+'">ลบ</button></td></tr>'}).join('')+'</tbody></table>'
+}
+function renderSettings(){
+  $('sTarget').value=Number(state.settings.target)*100;$('sQcPlanned').value=state.settings.qcPlanned;$('sMaxHours').value=state.settings.maxHours;$('sReasons').value=state.settings.reasons.join('\n');
+  $('machineRows').innerHTML='<p class="muted">Ideal speed คือความเร็วอ้างอิงของแต่ละเครื่อง ส่วน Actual speed คือความเร็วจริงที่กรอกในแต่ละใบสั่งผลิต ระบบใช้ความเร็วจริงหารความเร็วอ้างอิงเพื่อคำนวณ Performance โดยทั้งสองค่าต้องใช้หน่วยเดียวกัน</p>'+state.settings.machines.map((m,i)=>'<div class="machine-line"><input data-machine-code="'+i+'" value="'+esc(m.code)+'" placeholder="รหัสเครื่อง"><input data-machine-name="'+i+'" value="'+esc(m.name)+'" placeholder="ชื่อ/แผนก"><label>Ideal speed<br>ความเร็วอ้างอิง<input data-machine-ideal="'+i+'" type="number" min="0" step=".1" value="'+esc(m.ideal)+'" placeholder="Ideal speed" aria-label="Ideal speed ความเร็วอ้างอิงของเครื่อง '+esc(m.code)+'"></label><button type="button" data-remove-machine="'+i+'">×</button></div>').join('')
+}
+function renderAll(){populateEntryOptions();renderDashboard();if($('view-history').classList.contains('active'))renderHistory();if($('view-settings').classList.contains('active'))renderSettings()}
+function csvEscape(v){const s=String(v??'');return /[",\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s}
+function download(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function exportCsv(){const header=['วันที่','เครื่อง','เลขที่ใบผลิต (WO)','รายการ/สินค้า','QC เริ่ม','QC สิ้นสุด','พิมพ์ เริ่ม','พิมพ์ สิ้นสุด','OK','NG','Actual speed','เวลาหยุดเครื่อง (นาที)','สาเหตุ','หมายเหตุ','แหล่งข้อมูล'];const body=state.rows.map(r=>[r.date,r.machine,r.wo,r.sku,r.qcStart,r.qcEnd,r.printStart,r.printEnd,r.ok,r.ng,r.speed,r.stop,r.reason,r.note,r.source]);download('oee-history.csv','\uFEFF'+[header,...body].map(row=>row.map(csvEscape).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function exportJson(){download('oee-tracker-backup.json',JSON.stringify(state,null,2),'application/json;charset=utf-8')}
+function parseCsv(text){const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(lines.length<2)return[];return lines.slice(1).map(line=>{const out=[];let cell='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'){cell+='"';i++}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){out.push(cell);cell=''}else cell+=c}out.push(cell);return out})}
+function importFile(file){
+  const reader=new FileReader();reader.onload=()=>{try{const text=reader.result;if(file.name.toLowerCase().endsWith('.json')){const parsed=JSON.parse(text);if(!Array.isArray(parsed.rows)||!parsed.settings)throw Error('JSON ต้องมี rows และ settings');state=parsed}else{const rows=parseCsv(text).map(normalizeRow);if(!rows.length)throw Error('CSV ไม่มีข้อมูล');state.rows=rows}save();renderAll();alert('นำเข้าข้อมูลแล้ว')}catch(e){alert('นำเข้าไม่ได้: '+e.message)}};reader.readAsText(file,'utf-8')
+}
+function bind(){
+  document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+  ['fromDate','toDate','machineFilter'].forEach(id=>$(id).addEventListener('change',renderDashboard));
+  $('resetDashboardFilters').addEventListener('click',()=>{const dates=state.rows.map(r=>r.date).filter(Boolean).sort();$('fromDate').value=dates[0]||'';$('toDate').value=dates.at(-1)||'';$('machineFilter').value='';renderDashboard()});
+  $('addMachineShortcut').addEventListener('click',()=>{setView('settings');requestAnimationFrame(()=>{$('addMachineBtn').scrollIntoView({behavior:'smooth',block:'center'});$('addMachineBtn').focus()})});
+  $('entryForm').addEventListener('submit',handleSubmit);$('clearFormBtn').addEventListener('click',clearForm);$('cancelEditBtn').addEventListener('click',clearForm);
+  ['historySearch','historyMachine','historyStatus','historyFrom','historyTo'].forEach(id=>{ $(id).addEventListener('input',renderHistory); $(id).addEventListener('change',renderHistory) });$('history3yBtn').addEventListener('click',setHistoryThreeYears);$('exportCsvBtn').addEventListener('click',exportCsv);$('exportJsonBtn').addEventListener('click',exportJson);$('importFile').addEventListener('change',e=>e.target.files[0]&&importFile(e.target.files[0]));
+  $('historyTable').addEventListener('click',e=>{const step=e.target.dataset.page;if(step){historyPage+=Number(step);renderHistory();return}const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const r=state.rows.find(x=>x.id===edit);if(r)fillForm(r)}if(del&&confirm('ลบรายการนี้หรือไม่?')){state.rows=state.rows.filter(x=>x.id!==del);save();renderAll();renderHistory()}});
+  $('dashboardContent').addEventListener('click',e=>{if(e.target.closest('[data-new-entry]')){clearForm();setView('entry');window.scrollTo({top:0,behavior:'smooth'});return}const edit=e.target.dataset.edit;if(edit){const r=state.rows.find(x=>x.id===edit);if(r)fillForm(r)}});
+  $('generalSettings').addEventListener('submit',e=>{e.preventDefault();state.settings.target=Number($('sTarget').value)/100;state.settings.qcPlanned=$('sQcPlanned').value;state.settings.maxHours=Number($('sMaxHours').value);save();$('settingsMessage').textContent='บันทึกแล้ว';renderAll()});
+  $('reasonSettings').addEventListener('submit',e=>{e.preventDefault();state.settings.reasons=$('sReasons').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);save();renderAll()});
+  $('machineSettings').addEventListener('submit',e=>{e.preventDefault();const rows=[...document.querySelectorAll('.machine-line')].map((line,i)=>({code:line.querySelector('[data-machine-code]').value.trim(),name:line.querySelector('[data-machine-name]').value.trim(),ideal:Number(line.querySelector('[data-machine-ideal]').value)})).filter(x=>x.code&&x.ideal>0);if(!rows.length){alert('ต้องมีเครื่องจักรอย่างน้อย 1 เครื่อง');return}state.settings.machines=rows;save();renderAll();alert('บันทึกเครื่องจักรแล้ว')});
+  $('addMachineBtn').addEventListener('click',()=>{state.settings.machines.push({code:'',name:'',ideal:60});renderSettings()});
+  $('machineRows').addEventListener('click',e=>{const i=e.target.dataset.removeMachine;if(i!==undefined){state.settings.machines.splice(Number(i),1);renderSettings()}});
+  $('resetSeedBtn').addEventListener('click',async()=>{if(!confirm('คืนค่าข้อมูลตัวอย่างและลบข้อมูลที่เพิ่มในเครื่องนี้หรือไม่?'))return;state=defaultsFromSeed();installDemo();save();dateRange();renderAll();alert('คืนค่าชุดเริ่มต้นแล้ว')})
+}
+(async function init(){
+  const saved=readState();if(saved){state=saved}else{window.__OEE_SEED_ROWS=await decodeSeed();state=defaultsFromSeed();save()}
+  if(!Array.isArray(state.settings.reasons))state.settings.reasons=[];
+  if(!state.settings.reasons.includes('ไม่มีการหยุด')){state.settings.reasons.unshift('ไม่มีการหยุด');save()}
+  installDemo();bind();dateRange();renderAll();$('fDate').value=$('toDate').value||new Date().toISOString().slice(0,10)
+})();
+function oeeAlerts(allRows,target){
+  const periods=[...new Set(allRows.map(r=>periodKey(r.date,chartPeriods.alerts)))].sort();
+  if(!periods.includes(chartPeriods.alertsSelected))chartPeriods.alertsSelected=periods.at(-1)||'';
+  const rows=allRows.filter(r=>periodKey(r.date,chartPeriods.alerts)===chartPeriods.alertsSelected);
+  const grouped=new Map();rows.forEach(r=>{if(!grouped.has(r.machine))grouped.set(r.machine,[]);grouped.get(r.machine).push(calc(r))});
+  let body='',low=0;
+  for(const [code,items] of grouped){const a=aggregate(items),missing=!Number.isFinite(a.oee),below=!missing&&a.oee<target;if(below)low++;
+    body+='<tr><td>'+esc(code)+'</td><td>'+pct(a.oee)+'</td><td>'+pct(target)+'</td><td>'+(below?fmt((target-a.oee)*100)+' จุดเปอร์เซ็นต์':'—')+'</td><td><span class="pill '+(missing?'warning':below?'error':'ok')+'">'+(missing?'ข้อมูลไม่พอสำหรับประเมิน':below?'OEE ไม่ถึงเป้าหมาย — ต้องตรวจสอบ':'ถึงเป้าหมาย')+'</span></td></tr>'}
+  return '<section class="panel" aria-label="แจ้งเตือน OEE"><h2>แจ้งเตือน OEE เทียบเป้าหมาย</h2><p class="mini">ช่วง '+esc(chartPeriods.alertsSelected||'ไม่พบข้อมูล')+' · ใช้ตัวกรองด้านบน</p><p role="status">'+(low?'พบ '+low+' เครื่องที่ OEE ไม่ถึงเป้าหมาย กรุณาตรวจเวลาหยุด ความเร็ว และของเสีย':rows.length?'ไม่มีเครื่องที่คำนวณได้ต่ำกว่าเป้าหมาย':'ไม่มีข้อมูลในช่วงนี้')+'</p><div class="table-responsive"><table class="data-table"><thead><tr><th>เครื่อง</th><th>OEE</th><th>เป้าหมาย</th><th>ต่ำกว่าเป้า</th><th>สถานะ</th></tr></thead><tbody>'+body+'</tbody></table></div></section>'
+}
+function installDemo(){
+  if(state.demo3yVersion===2)return;
+  const ids=new Set(state.rows.map(r=>r.id));let n=0;
+  for(let d=new Date('2023-01-01T00:00:00Z');d<=new Date('2026-11-30T00:00:00Z');d.setUTCDate(d.getUTCDate()+1)){
+    if(d.getUTCDay()===0||d.getUTCDay()===6)continue;
+    const date=d.toISOString().slice(0,10);
+    DEFAULT_SETTINGS.machines.forEach((m,i)=>{
+      const id='demo3y-'+date+'-'+m.code;if(ids.has(id))return;
+      const stop=(n*7+i*11)%45,speed=Math.round(m.ideal*(0.65+((n+i*3)%30)/100)*10)/10;
+      const total=Math.round(speed*(120-stop)),ng=Math.round(total*(0.005+((n+i)%7)/1000));
+      state.rows.push(normalizeRow({id,date,machine:m.code,wo:'SIM3Y-'+date.replaceAll('-','')+'-'+i,sku:'DEMO-P'+(1+(n+i)%5),qcStart:'08:00',qcEnd:'08:10',printStart:'08:15',printEnd:'10:15',ok:total-ng,ng,speed,stop,reason:stop?DEFAULT_SETTINGS.reasons[1+(n+i)%8]:'ไม่มีการหยุด',source:'SIM3Y',note:'ข้อมูลจำลองสำหรับสาธิตย้อนหลัง ไม่ใช่ผลผลิตจริง; ปริมาณจำลองหน่วยเมตร; ความเร็วเมตร/นาที'}));n++;
+    });
+  }
+  state.demo3yVersion=2;save();
+}
+
+
+</script>
+</body>
+</html>
